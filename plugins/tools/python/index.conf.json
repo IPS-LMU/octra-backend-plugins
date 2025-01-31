@@ -1,0 +1,35 @@
+{
+  "name": "<plugin_name>",
+  "version": "1.0.0",
+  "authors": [
+    "John Doe"
+  ],
+  "style": {
+    "background": "none",
+    "color": "black"
+  },
+  "homepage": "",
+  "description": "",
+  "type": "console-application",
+  "processingType": "automatic",
+  "supportedTaskTypes": [
+    {
+      "name": "conversion",
+      "preferencesSchemaPath": "./preferences.schema.json",
+      "defaultPreferencesPath": "./preferences.defaults.json",
+      "ioValidationPath": "./io-validation.json",
+      "style": {
+        "color": "white",
+        "backgroundColor": "darkblue"
+      }
+    }
+  ],
+  "sourceFiles" : {
+    "includes": [
+      "src/**/*",
+      "index.py"
+    ]
+  },
+  "path": "python index.py",
+  "pid": ""
+}
