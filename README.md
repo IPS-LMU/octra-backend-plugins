@@ -1,6 +1,6 @@
 ![OCB_Github_Logo.png](img/OCB_Github_Logo.png)
 
-# ~ WIP ~ 
+# ~ WIP ~
 
 # Octra-Backend Plugins
 
@@ -16,12 +16,84 @@ For each plugin type there is a subfolder in `plugins` folder, e.g. `plugins/too
 
 ## Workflows
 
-- tools: A user creates a tool configuration for a given tool and associates this configuration to given tasks. Related to the processing type of the tool (manual/automatic) the task is going to be processed by a human or a digital robot (Bot). The tool receives the tool configuration, a list of inputs (file objects with URL or absolute paths) and processes these inputs. The results are saved using the OCTRA-API or returns a list of outputs (for command line applications run by a bot). 
+- tools: A user creates a tool configuration for a given tool and associates this configuration to given tasks. Related to the processing type of the tool (manual/automatic) the task is going to be processed by a human or a digital robot (Bot). The tool receives the tool configuration, a list of inputs (file objects with URL or absolute paths) and processes these inputs. The results are saved using the OCTRA-API or returns a list of outputs (for command line applications run by a bot).
 
 ## Development
 
 Clone or download this repository and copy the template folder fitting your preferred coding language to your own codebase. You can find more information in the README.md file found in the copied folder.
 
 ## Specification
-~ WIP ~ What devs have to consider, what are the limitations, structure of inputs/outputs configs etc.
 
+There are two options to inject an application to the OCB as a plugin:
+
+1. Using the REST API. This option can be used to remotely communicate with the OCB. It can be used e.g. for web applications, mobile apps, desktop apps. Users can authenticate with the OCB and run tasks or the app itself authenticates and run tasks automatically.
+2. Running console applications (cli) on the server automatically where the OCB is installed. A bot is going to search for tasks that are associated to your tool.
+
+In both cases the OCB decides which task needs to be run next. If your tool is run automatically it just needs to process the data it receives and return the results. For REST-API see the [API reference](https://clarin.phonetik.uni-muenchen.de/webapps/octra-api/reference).
+
+### Tools for automatic processing locally
+
+Tools of type console-application can be run automatically by the OCB. A Bot first verifies that unsigned changes where made to the source code or configuration files. If everything is fine it runs the console application with parameters. [See example project in Python here](plugins/tools/python/console-application).
+
+Because the OCB calls the console application with predefined arguments you have to code a wrapper application that retrieves the arguments and calls your console application as needed. The wrapper application ca be coded in any language as long as it can be run using the terminal on the target machine where OCB is installed.
+
+1. Make sure your tool accepts the following parameters:
+
+- task: JSON object containing the task id and the chain index:
+
+```json
+{
+  "id": "string",
+  "chain_index": "number"
+}
+```
+
+- options: JSON object containing options for a given tool configuration. The structure resembles the schema file you added to the tool folder.
+- inputs: JSON array of input files for the current task. See [JSON Format](#json-format-for-inputs-and-outputs).
+- outputs: JSON array of output files for the current task (optional). Outputs are only available if it's a re-rerun or files where associated as outputs to the task manually. See [JSON Format](#json-format-for-inputs-and-outputs).
+- temp_dir: absolute path to a temporary directory. If you need to generate files, you are allowed to save them here. The files are going to be moved later when the OCB retrieves the results.
+
+2. Make sure your tool outputs status messages:
+
+- Output status messages as JSON string without newlines. See [status messages](#status-messages).
+
+3. Your tool must output the list of results as JSON array:
+
+- See [JSON Format for inputs and outputs](#json-format-for-inputs-and-outputs)
+
+### JSON Format for inputs and outputs
+
+```json
+{
+  "name": "name including the extension",
+  "type": "mime type",
+  "content": "Optional. Text content of the file",
+  "chain_index": "Chain index relative to the current task. 0 means IO of the current task, -1 means IO of the previous task a.s.o.",
+  "task_id": "ID of the task (string)",
+  "path": "Optional. Absolute Path to the file. Only for media files."
+}
+```
+
+Either `content` or `path` must be set. For outputs (the results of the task your tool was working on) the `path` attribute must be an absolute path to a file located in the `temp_dir` folder.
+
+### Status messages
+
+As described earlier you need to output status messages as JSON string without newlines so that the OCB can read and interpret them.
+
+```json
+{
+  "type": "status",
+  "message": "Optional. Any message.",
+  "body": {
+    "status": "'failed' | 'success' | 'processing'",
+    "message": "status text",
+    "progress": "Progress in integer from 0 to 100",
+    "results": "List of outputs"
+  }
+}
+```
+
+**Important**: Make sure to output status events as JSON strings without newline.
+
+ - Only append the `results` if your tool finished processing and status is `success``.
+ - If the processing failed output a status event of type `failed` before exiting with code 1.

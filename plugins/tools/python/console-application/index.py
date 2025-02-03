@@ -34,5 +34,5 @@ args = parser.parse_args()
 
 CONFIG["temp_dir"] = args.temp_dir
 
-SoxWrapper(CONFIG, json.loads(args.options), json.loads(args.inputs), json.loads(args.outputs),
+Wrapper(CONFIG, json.loads(args.options), json.loads(args.inputs), json.loads(args.outputs),
            json.loads(args.task)).run()
