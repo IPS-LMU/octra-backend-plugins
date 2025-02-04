@@ -31,7 +31,7 @@ In order to inject a plugin of type `tool` you need to create a folder named lik
   - **io-validation.json (required)**: The OCB validates IO (files) uploaded by a user in order to evaluate if they are compatible with a given tool. See [json-sets](https://www.npmjs.com/package/@octra/json-sets) package for more information.
   - **preferences.defaults.json**: JSON file that contains default settings for the tool. (required)
   - **preferences.schema.json**: JSON Schema file for validating the settings given by a user. It should contain descriptions for each offered option. (required)
-  - **Readme.md**: File that describes the tool and important steps to do on install/update/uninstall.
+  - **Readme.md**: File that describes the tool and important steps to take on install/update/uninstall.
 
 More files can be appended to the folder related to the tool. E.g. if you have a console-application coded with Python, it makes sense to add files like `requirements.txt`, a config file for the application and the source code. See [python example](plugins/tools/python/console-application). 
 
@@ -43,8 +43,8 @@ More files can be appended to the folder related to the tool. E.g. if you have a
 
 The preferences.schema.json file is important for validation of the settings made by a user. You define here 1.) how the JSON object for settings looks like, 2.) The valid attributes and types and 3.) The description and titles of the options for GUI generation.
 
-> [!NOTE]
-> Important: If your tool supports more than one task type (defined in index.conf.json) you need one pair of schama and config files for each task type.
+> [!IMPORTANT]
+> If your tool supports more than one task type (defined in index.conf.json) you need to create following files for each task type: `preferences.schama.json`, `preferences.defaults.json`, `io-validation.json`.
 
 ### Required attributes
 
@@ -58,12 +58,16 @@ The preferences.schema.json file is important for validation of the settings mad
 This file contains the default settings for your tool. Whenever a user creates a new tool configuration associated with your tool and a specific task type this file is going to be used.
 See chapter [Required attributes](#required-attributes) for attributes you have to implement.
 
+## io-validation.json
+
+A file that defines a valid set of IO (files) with given attributes for your tool. The file is used for validation before files are uploaded to the server. For more information see the package [json-sets](https://www.npmjs.com/package/@octra/json-sets).
+
 ## Tool implementation
 
-There are two options to inject an application to the OCB as a plugin:
+There are two options for communication between the OCB and a tool:
 
-1. Using the REST API. This option can be used to remotely communicate with the OCB. It can be used e.g. for web applications, mobile apps, desktop apps. Users can authenticate with the OCB and run tasks or the app itself authenticates and run tasks automatically.
-2. Running console applications (cli) on the server automatically where the OCB is installed. A bot is going to search for tasks that are associated to your tool.
+1. Using the REST API. The tool asks for data from the web server. This option can be used to remotely communicate with the OCB. It can be used e.g. for web applications, mobile apps, desktop apps. Users can authenticate with the OCB and run tasks or the app itself authenticates and run tasks automatically.
+2. Running console applications (cli) on the server machine. The OCB runs the tool automatically with given parameters. A bot is going to search for tasks that are associated to your tool.
 
 In both cases the OCB decides which task needs to be run next. If your tool is run automatically it just needs to process the data it receives and return the results. For REST-API see the [API reference](https://clarin.phonetik.uni-muenchen.de/webapps/octra-api/reference).
 
@@ -84,6 +88,8 @@ Because the OCB calls the console application with predefined arguments you have
 }
 ```
 
+For more information about `chain_index` go to chapter [Logic about chain indices](#logic-about-chain-indices).
+
 - options: JSON object containing options for a given tool configuration. The structure resembles the schema file you added to the tool folder.
 - inputs: JSON array of input files for the current task. See [JSON Format](#json-format-for-inputs-and-outputs).
 - outputs: JSON array of output files for the current task (optional). Outputs are only available if it's a re-rerun or files where associated as outputs to the task manually. See [JSON Format](#json-format-for-inputs-and-outputs).
@@ -97,39 +103,104 @@ Because the OCB calls the console application with predefined arguments you have
 
 - See [JSON Format for inputs and outputs](#json-format-for-inputs-and-outputs)
 
+> [!IMPORTANT]
+> It's recommended to save long outputs to the filesystem and provide absolute paths to the "results" array instead of using the "content" attribute.
+
 ### JSON Format for inputs and outputs
 
-```json
+
+```JSON
 {
-  "name": "name including the extension",
-  "type": "mime type",
-  "content": "Optional. Text content of the file",
-  "chain_index": "Chain index relative to the current task. 0 means IO of the current task, -1 means IO of the previous task a.s.o.",
-  "task_id": "ID of the task (string)",
-  "path": "Optional. Absolute Path to the file. Only for media files."
+  "type": "object",
+  "properties": {
+    "chain_index": {
+      "type": "number",
+      "description": "Defines the relative position of the file in the task chain. 0 = this task, -1 = previous task a.s.o."
+    },
+    "task_id": {
+      "type": "number",
+      "description": "ID of the task referenced to this IO."
+    },
+    "name": {
+      "type": "string",
+      "description": "The file name."
+    },
+    "type": {
+      "type": "string",
+      "description": "The MIME type of the file."
+    },
+    "path": {
+      "type": "string",
+      "description": "The absolute path to the file. Only 'path' or 'content' may be given."
+    },
+    "content": {
+      "type": "string",
+      "description": "If it's a text file, the file can contain its text here. Only 'path' or 'content' may be given"
+    }
+  }
 }
 ```
 
 Either `content` or `path` must be set. For outputs (the results of the task your tool was working on) the `path` attribute must be an absolute path to a file located in the `temp_dir` folder.
 
+### Logic about chain indices
+
+The OCB calls the console application with the required parameters. The console application has to parse the parameters. The IO given by the parameters needs to be processed in a logical way by given chain_index. E.g. if a tool for audio processing needs an audio file, but there is no input file with `chain_index = 0` the tool should look for an audio file from a previous task:
+
+1. Does an **output** file of the needed type exists of a previous task (`chain_index = -1`)?
+2. Does an **input** file of the needed type exists of a previous task (`chain_index = -1`)?
+3. Does an **output** file of the needed type exists of a second previous task (`chain_index = -2`)?
+4. Does an **input** file of the needed type exists of a second previous task (`chain_index = -2`)?
+5. a.s.o.
+
+  That is the logic behind the selection of IO using in the OCB.
+
 ### Status messages
 
 As described earlier you need to output status messages as JSON string without newlines so that the OCB can read and interpret them.
 
-```json
+```JSON
 {
-  "type": "status",
-  "message": "Optional. Any message.",
-  "body": {
-    "status": "'failed' | 'success' | 'processing'",
-    "message": "status text",
-    "progress": "Progress in integer from 0 to 100",
-    "results": "List of outputs"
+  "type": "object",
+  "required": ["type", "body"],
+  "properties": {
+    "type": {
+      "type": "string",
+      "enum": ["status"]
+    },
+    "message": {
+      "type": "string"
+    },
+    "body": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["processing", "success", "failed"]
+        },
+        "message": {
+          "type": "string"
+        },
+        "progress": {
+          "type": "number",
+          "description": "Progress in the interval from 0 to 100 (rounded)."
+        },
+        "results": {
+          "type": "array",
+          "description": "Array of outputs. See JSON Schema for IO."
+        }
+      }
+    }
   }
 }
 ```
 
-**Important**: Make sure to output status events as JSON strings without newline.
+> [!IMPORTANT]
+> Make sure to output status events as JSON strings without newline.
+> 
+> - Only append the `results` if your tool finished processing and status is `success`.
+> - If the processing failed output a status event of type `failed` before exiting with code 1.
 
- - Only append the `results` if your tool finished processing and status is `success`.
- - If the processing failed output a status event of type `failed` before exiting with code 1.
+#### Testing a new tool
+
+It's recommended to create a new OCB installation with SQLite seperated by the production server. Then copy your tool folder to the `plugins/tools` location. Start the octra-server and login to the web-backend as administrator. Go to `tools` and click on "install". The tool should be activated. Now you can create a tool configuration for the new tool and assign it to free tasks. As soon as the bot is free it runs the tools with the given parameters.
