@@ -22,7 +22,43 @@ For each plugin type there is a subfolder in `plugins` folder, e.g. `plugins/too
 
 Clone or download this repository and copy the template folder fitting your preferred coding language to your own codebase. You can find more information in the README.md file found in the copied folder.
 
-## Specification
+## Tool folder structure
+
+In order to inject a plugin of type `tool` you need to create a folder named like your tool without special characters. The folder should have the following structure:
+
+- &lt;tool_name&gt;
+  - **index.conf.json (required)**: Entry point of the package. It defines all important meta data and configuration for OCB to run the tool.
+  - **io-validation.json (required)**: The OCB validates IO (files) uploaded by a user in order to evaluate if they are compatible with a given tool. See [json-sets](https://www.npmjs.com/package/@octra/json-sets) package for more information.
+  - **preferences.defaults.json**: JSON file that contains default settings for the tool. (required)
+  - **preferences.schema.json**: JSON Schema file for validating the settings given by a user. It should contain descriptions for each offered option. (required)
+  - **Readme.md**: File that describes the tool and important steps to do on install/update/uninstall.
+
+More files can be appended to the folder related to the tool. E.g. if you have a console-application coded with Python, it makes sense to add files like `requirements.txt`, a config file for the application and the source code. See [python example](plugins/tools/python/console-application). 
+
+## index.conf.json
+
+**WIP**
+
+## preferences.schema.json
+
+The preferences.schema.json file is important for validation of the settings made by a user. You define here 1.) how the JSON object for settings looks like, 2.) The valid attributes and types and 3.) The description and titles of the options for GUI generation.
+
+> [!NOTE]
+> Important: If your tool supports more than one task type (defined in index.conf.json) you need one pair of schama and config files for each task type.
+
+### Required attributes
+
+- `"$id"`: Version of the preferences.schema.json file
+- `"$gui_support"`: Defines if the web-backend should generate a GUI for the settings. If you can't ensure compatibility with the GUI generator, make sure to set it to `false`.
+- `"type"`: `"object"`
+- `"required"`: `["version", "$schema"]`
+
+## preferences.json
+
+This file contains the default settings for your tool. Whenever a user creates a new tool configuration associated with your tool and a specific task type this file is going to be used.
+See chapter [Required attributes](#required-attributes) for attributes you have to implement.
+
+## Tool implementation
 
 There are two options to inject an application to the OCB as a plugin:
 
@@ -95,5 +131,5 @@ As described earlier you need to output status messages as JSON string without n
 
 **Important**: Make sure to output status events as JSON strings without newline.
 
- - Only append the `results` if your tool finished processing and status is `success``.
+ - Only append the `results` if your tool finished processing and status is `success`.
  - If the processing failed output a status event of type `failed` before exiting with code 1.
