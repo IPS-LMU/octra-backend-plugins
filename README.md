@@ -88,8 +88,8 @@ Because the OCB calls the console application with predefined arguments you have
 }
 ```
 
-For more information about `chain_index` go to chapter [Logic about chain indices](#logic-about-chain-indices).
-
+  - task.id: ID of the task the current tool is applied to.
+  - task.chain_index: The index of the current task in a task chain defined by `use_outputs_from_task`. `chain_index` = 0 means task is the first of a chain, `chain_index` = 1 means second a.s.o. For more information about `chain_index` go to chapter [Logic about chain indices](#logic-about-chain-indices)
 - options: JSON object containing options for a given tool configuration. The structure resembles the schema file you added to the tool folder.
 - inputs: JSON array of input files for the current task. See [JSON Format](#json-format-for-inputs-and-outputs).
 - outputs: JSON array of output files for the current task (optional). Outputs are only available if it's a re-rerun or files where associated as outputs to the task manually. See [JSON Format](#json-format-for-inputs-and-outputs).
@@ -145,13 +145,16 @@ Either `content` or `path` must be set. For outputs (the results of the task you
 
 ### Logic about chain indices
 
-The OCB calls the console application with the required parameters. The console application has to parse the parameters. The IO given by the parameters needs to be processed in a logical way by given chain_index. E.g. if a tool for audio processing needs an audio file, but there is no input file with `chain_index = 0` the tool should look for an audio file from a previous task:
+The OCB calls the console application with the required parameters. The console application has to parse the parameters. The IO given by the parameters needs to be processed in a logical way by given chain_index.
 
-1. Does an **output** file of the needed type exists of a previous task (`chain_index = -1`)?
-2. Does an **input** file of the needed type exists of a previous task (`chain_index = -1`)?
-3. Does an **output** file of the needed type exists of a second previous task (`chain_index = -2`)?
-4. Does an **input** file of the needed type exists of a second previous task (`chain_index = -2`)?
-5. a.s.o.
+#### Example: 
+If a tool for audio processing needs an audio file for a task and its `chain_index = 2`, but there is no input with `chain_index = 2` (= no input for current task) the tool shall look for an audio file from a previous task:
+
+1. Does an **output** file of the needed type exists of a previous task (`chain_index = 1`)?
+2. Does an **input** file of the needed type exists of a previous task (`chain_index = 1`)?
+3. Does an **output** file of the needed type exists of a second previous task (`chain_index = 0`)?
+4. Does an **input** file of the needed type exists of a second previous task (`chain_index = 0`)?
+5. There are no IO for previous tasks (chain_index must be >= 0).
 
   That is the logic behind the selection of IO using in the OCB.
 
