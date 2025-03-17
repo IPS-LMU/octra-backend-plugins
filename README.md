@@ -77,7 +77,22 @@ Tools of type console-application can be run automatically by the OCB. A Bot fir
 
 Because the OCB calls the console application with predefined arguments you have to code a wrapper application that retrieves the arguments and calls your console application as needed. The wrapper application ca be coded in any language as long as it can be run using the terminal on the target machine where OCB is installed.
 
-1. Make sure your tool accepts the following parameters:
+### Requirements
+
+1. The console application must support the following commands (for details see commands section):
+  - install: The OCB calls this command on installation.
+  - run: The bot calls this command with supported arguments.
+  - update: The OCB calls this command on update.
+  - uninstall: The OCB calls this command on uninstallation.
+
+2. The console application must support the following general arguments:
+  - --version: outputs the current version to the console (semantic versioning, e.g. "1.0.0")
+
+#### Commands
+
+##### run
+
+1. Make sure that the `run` command accepts the following parameters:
 
 - task: JSON object containing the task id and the chain index:
 
@@ -104,7 +119,7 @@ Because the OCB calls the console application with predefined arguments you have
 - See [JSON Format for inputs and outputs](#json-format-for-inputs-and-outputs)
 
 > [!IMPORTANT]
-> It's recommended to save long outputs to the filesystem and provide absolute paths to the "results" array instead of using the "content" attribute.
+> It's recommended to save long outputs to the filesystem and provide absolute paths to the "results" array instead of using the "content" attribute. You are allowed to save files to the temporary directory.
 
 ### JSON Format for inputs and outputs
 
@@ -142,6 +157,9 @@ Because the OCB calls the console application with predefined arguments you have
 ```
 
 Either `content` or `path` must be set. For outputs (the results of the task your tool was working on) the `path` attribute must be an absolute path to a file located in the `temp_dir` folder.
+
+> [!IMPORTANT]
+> Text inputs are provided as file paths only.
 
 ### Logic about chain indices
 
