@@ -1,0 +1,34 @@
+{
+  "name": "ToolExample",
+  "version": "1.0.1",
+  "authors": [
+    "John Doe"
+  ],
+  "style": {
+    "background": "none",
+    "color": "black"
+  },
+  "status": "experimental",
+  "description": "Some description",
+  "type": "console-application",
+  "processingType": "automatic",
+  "supportedTaskTypes": [
+    {
+      "name": "editing",
+      "preferencesSchemaPath": "./preferences.schema.json",
+      "defaultPreferencesPath": "./preferences.defaults.json",
+      "style": {
+        "color": "black",
+        "backgroundColor": "#9ad5ca"
+      }
+    }
+  ],
+  "sourceFiles" : {
+    "includes": [
+      "src/**/*",
+      "index.mjs"
+    ]
+  },
+  "path": "node index.mjs",
+  "pid": ""
+}
