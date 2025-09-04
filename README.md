@@ -37,7 +37,66 @@ More files can be appended to the folder related to the tool. E.g. if you have a
 
 ## index.conf.json
 
-**WIP**
+The index.conf.json file is the most important file in a tool package. It defines all needed information to run a tool. For more information see the index.conf.schema.json file.
+
+### Definition of assets needed on run time
+
+In the index.conf.json you can add assets to the list of `supportedTaskTypes`. Additionally to the the JSON properties defined by [JSON sets](https://www.npmjs.com/package/@octra/json-sets ) you can optionally add JSON set definition for assets in a additional property `neededAssets`. The only difference to a normal JSON set declaration are the additional properties for expressions:
+
+- **defaultName:** Dafault name for this asset.
+- **defaultFile:** Relative path to the default file for this asset.
+- **schemaFile:** relative Path to the schema file for this asset.
+- **mimeType:** MIME type of the asset.
+
+#### Example for neededAssets:
+
+Octra needs at least one guidelines JSON file and one functions.js file:
+
+````text
+...
+"neededAssets": [
+  {
+    "combine": {
+      "type": "and",
+      "expressions": [
+        {
+          "name": "guidelines",
+          "select": ">= 1",
+          "with": [
+            {
+              "extension": [
+                ".json"
+              ],
+              "defaultName": "guidelines_en",
+              "defaultFile": "assets/task_types/guidelines.json",
+              "schemaFile": "assets/task_types/guidelines.schema.json",
+              "mimeType": [
+                "application/json"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "functions",
+          "select": "1",
+          "with": [
+            {
+              "extension": [
+                ".js"
+              ],
+              "defaultName": "functions",
+              "defaultFile": "assets/task_types/functions.js",
+              "mimeType": [
+                "application/javascript"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+]
+````
 
 ## preferences.schema.json
 

@@ -1,5 +1,6 @@
 {
   "name": "ToolExample",
+  "$schema": "index.conf.schema.json",
   "version": "1.0.1",
   "authors": [
     "John Doe"
