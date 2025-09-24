@@ -1,0 +1,127 @@
+{
+  "$id": "v.0.1",
+  "type": "object",
+  "required": [
+    "name",
+    "version",
+    "authors",
+    "style",
+    "description",
+    "type",
+    "processingType",
+    "supportedTaskTypes"
+  ],
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Name of the tool."
+    },
+    "version": {
+      "type": "string",
+      "description": "Version of the tool."
+    },
+    "authors": {
+      "type": "array",
+      "description": "List of authors",
+      "items": {
+        "type": "string"
+      }
+    },
+    "style": {
+      "type": "object",
+      "required": ["background", "color"],
+      "description": "Style definition for GUI elements representing this tool",
+      "properties": {
+        "background": {
+          "type": "string",
+          "description": "CSS definition for the background"
+        },
+        "color": {
+          "type": "string",
+          "description": "CSS definition for the text color"
+        },
+        "icon": {
+          "type": "string",
+          "description": "URL to an icon."
+        }
+      }
+    },
+    "homepage": {
+      "type": "string",
+      "description": "URL to the homepage of the tool"
+    },
+    "manual_url": {
+      "type": "string",
+      "description": "URL to the manual of the tool"
+    },
+    "description": {
+      "type": "string",
+      "description": "Description for the tool."
+    },
+    "type": {
+      "type": "string",
+      "enum": ["console-application", "web-application", "desktop-application"],
+      "description": "Processing type of the tool."
+    },
+    "processingType": {
+      "type": "string",
+      "enum": ["automatic", "manual"],
+      "description": "Defines if a task using this tool is processed manual by a user or automatic by the bot."
+    },
+    "supportedTaskTypes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "preferencesSchemaPath",
+          "defaultPreferencesPath",
+          "style"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name of the task type definition. Users can later select how they want to use this tool."
+          },
+          "preferencesSchemaPath": {
+            "type": "string",
+            "description": "Relative path to the JSON Schema file for the preferences.json for this task type. File must be placed somewhere in this tool folder."
+          },
+          "defaultPreferencesPath": {
+            "type": "string",
+            "description": "Relative path to the default JSON settings file for this task type. File must be placed somewhere in this tool folder."
+          },
+          "ioValidationPath": {
+            "type": "string",
+            "description": "Relative path to the IO validation JSON file. File must be placed somewhere in this tool folder."
+          },
+          "style": {
+            "type": "object",
+            "properties": {
+              "color": {
+                "type": "string",
+                "description": "CSS definition for the text color"
+              },
+              "backgroundColor": {
+                "type": "string",
+                "description": "CSS definition for the background color"
+              }
+            }
+          },
+          "neededAssets": {
+            "type": "object",
+            "description": "JSON set definition. See chapter 'definition of needed assets' in the README file for more information."
+          }
+        }
+      }
+    },
+    "path": {
+      "type": "string",
+      "description": "Path or URL to the tool. For manual, server side tasks you can define here a relative path to the executable including the command, e.g. \"python ./index.py\"."
+    },
+    "pid": {
+      "type": "string",
+      "description": "PID of the tool."
+    }
+  }
+}

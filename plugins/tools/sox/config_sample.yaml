@@ -1,0 +1,12 @@
+# the path to save model files; uses ~/.cache/whisper by default (default: None)
+"model_dir": "./model"
+# device to use for PyTorch inference (default: cpu)
+"device": "cpu"
+# device index to use for FasterWhisper inference (default: 0)
+"device_index": 0
+"batch_size": 16  # reduce if low on GPU mem
+# change to "int8" if low on GPU mem (may reduce accuracy)
+"compute_type": "float32"
+"threads": 0
+"verbose": true
+"hf_token": ""

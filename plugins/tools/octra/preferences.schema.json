@@ -1,0 +1,233 @@
+{
+  "$id": "v1.0.0",
+  "type": "object",
+  "$gui_support": false,
+  "required": ["version"],
+  "properties": {
+    "version": {
+      "type": "string",
+      "title": "version"
+    },
+    "logging": {
+      "title": "Logging",
+      "type": "object",
+      "properties": {
+        "forced": {
+          "title": "Forced",
+          "description": "Logging is enabled and can't be disabled by the user.",
+          "type": "boolean"
+        }
+      }
+    },
+    "navigation": {
+      "title": "Navigation",
+      "type": "object",
+      "description": "All preferences related to navigation",
+      "properties": {
+        "export": {
+          "title": "Export",
+          "description": "Defines if export is allowed",
+          "type": "boolean",
+          "default": false
+        },
+        "interfaces": {
+          "title": "interfaces",
+          "description": "Defines if the user can switch between interfaces.",
+          "type": "boolean",
+          "default": true
+        },
+        "help_url": {
+          "title": "help_url",
+          "description": "URL to help page",
+          "type": "string"
+        }
+      }
+    },
+    "responsive": {
+      "type": "object",
+      "title": "Responsive behaviour",
+      "description": "Describes the responsiveness",
+      "properties": {
+        "enabled": {
+          "title": "Enabled",
+          "description": "Describes if octra is responsive and restricts its size to fixedwidth",
+          "default": true,
+          "type": "boolean"
+        },
+        "fixedwidth": {
+          "title": "Fixed width",
+          "description": "Defines the fixed width of octra (px)",
+          "type": "number"
+        }
+      }
+    },
+    "agreement": {
+      "type": "object",
+      "title": "Agreement",
+      "description": "Defines the agreement the user has to accept before transcribing.",
+      "properties": {
+        "enabled": {
+          "title": "Enabled",
+          "description": "Asks the user for special agreement right after started a new project.",
+          "type": "boolean",
+          "default": false
+        },
+        "text": {
+          "title": "Agreement HTML text",
+          "description": "HTML text for the agreement",
+          "type": "object",
+          "patternProperties": {
+            "^/w{2}$": {
+              "type": "string",
+              "title": "language",
+              "description": "Translated agreement text"
+            }
+          }
+        }
+      }
+    },
+    "plugins": {
+      "type": "object",
+      "properties": {
+        "pdf_export": {
+          "type": "object",
+          "title": "pdf_export",
+          "description": "Plugin that allows to export guidelines to PDF.",
+          "properties": {
+            "url": {
+              "type": "string",
+              "title": "URL to the PHP script"
+            }
+          }
+        }
+      }
+    },
+    "languages": {
+      "type": "array",
+      "title": "languages",
+      "description": "Allowed translations for octra",
+      "items": {
+        "type": "string"
+      }
+    },
+    "interfaces": {
+      "type": "array",
+      "title": "interfaces",
+      "description": "Allowed octra interfaces",
+      "items": {
+        "type": "string"
+      }
+    },
+    "feedback_form": {
+      "type": "array",
+      "title": "feedback_form",
+      "description": "Defines the feedback form",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "title": "title",
+            "type": "object",
+            "patternProperties": {
+              "^/w{2}$": {
+                "type": "string",
+                "title": "language",
+                "description": "Translated text"
+              }
+            }
+          },
+          "controls": {
+            "type": "array",
+            "title": "controls",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "title": "type"
+                },
+                "name": {
+                  "type": "string",
+                  "title": "name"
+                },
+                "label": {
+                  "type": "object",
+                  "title": "label",
+                  "patternProperties": {
+                    "^/w{2}$": {
+                      "type": "string",
+                      "title": "language",
+                      "description": "Translated text"
+                    }
+                  }
+                },
+                "value": {
+                  "type": "string",
+                  "title": "value"
+                },
+                "custom": {
+                  "type": "object",
+                  "title": "custom"
+                },
+                "required": {
+                  "type": "boolean",
+                  "default": false,
+                  "title": "required"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "octra": {
+      "type": "object",
+      "title": "octra",
+      "properties": {
+        "validationEnabled": {
+          "type": "boolean",
+          "default": true,
+          "title": "validationEnabled"
+        },
+        "sendValidatedTranscriptionOnly": {
+          "type": "boolean",
+          "default": false,
+          "title": "sendValidatedTranscriptionOnly"
+        },
+        "showOverviewIfTranscriptNotValid": {
+          "type": "boolean",
+          "default": false,
+          "title": "showOverviewIfTranscriptNotValid"
+        },
+        "theme": {
+          "type": "string",
+          "default": "shortAudioFiles",
+          "title": "shortAudioFiles"
+        }
+      }
+    },
+    "guidelines": {
+      "type": "object",
+      "properties": {
+        "showExampleNumbers": {
+          "type": "boolean",
+          "default": true,
+          "title": "showExampleNumbers"
+        },
+        "showExampleHeader": {
+          "type": "boolean",
+          "default": true,
+          "title": "showExampleHeader"
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "isFile": true
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": true
+}

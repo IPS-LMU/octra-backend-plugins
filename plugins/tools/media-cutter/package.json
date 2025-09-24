@@ -1,0 +1,19 @@
+{
+  "name": "media-cutter",
+  "version": "1.0.0",
+  "main": "index.mjs",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "Julian Pömp",
+  "license": "MIT",
+  "description": "",
+  "dependencies": {
+    "@octra/annotation": "^1.1.0",
+    "@octra/media": "^1.0.0",
+    "@octra/utilities": "^1.0.2",
+    "commander": "^13.1.0",
+    "glob": "^11.0.3",
+    "chalk": "^5.6.2"
+  }
+}

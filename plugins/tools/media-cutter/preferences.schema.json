@@ -1,0 +1,57 @@
+{
+  "$id": "v1.0.0",
+  "$gui_support": true,
+  "type": "object",
+  "required": [
+    "version",
+    "$schema",
+    "naming",
+    "data"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "title": "schema",
+      "readOnly": true
+    },
+    "version": {
+      "type": "string",
+      "title": "version",
+      "readOnly": true
+    },
+    "naming": {
+      "title": "Naming",
+      "type": "string",
+      "default": "{{name}}_{{sequNumber}}",
+      "description": "Defines a schema for naming created file sequences. Supported placeholders:<br/><b/><ul><li>{{name}}: Name of the audio file without an extension.</li><li>{{sequNumber}}: number of the sequence</li><li>{{sampleStart}}: start of the sequence in samples</li><li>{{sampleDur}}: duration of the sequence in samples</li><li>{{secondsStart}}: start of the sequence in seconds</li><li>{{secondsDur}}: duration of the sequence in seconds</li></ul>"
+    },
+    "skipPartsWithContent": {
+      "type": "string",
+      "title": "Skip parts with content",
+      "description": "A regular expression defining the content of parts that are going to be skipped for cutting"
+    },
+    "data": {
+      "title": "Data export",
+      "type": "object",
+      "properties": {
+        "overview": {
+          "title": "Append overview files",
+          "description": "Defines what kind of files should be exported",
+          "type": "array",
+          "items": {
+            "uniqueItems": true,
+            "type": "string",
+            "enum": ["CSV", "JSON"]
+          }
+        },
+        "textPerSequence": {
+          "title": "Append transcript for each sequence",
+          "description": "Defines if a text file containing the transcript should be appended for each cut sequence.",
+          "type": "boolean",
+          "default": false
+        }
+      }
+    }
+  }
+}

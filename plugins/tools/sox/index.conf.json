@@ -1,0 +1,43 @@
+{
+  "$schema": "index.conf.schema.json",
+  "name": "Sox",
+  "version": "1.0.0",
+  "authors": [
+    "Chris Bagwell a.o. (sox)",
+    "Julian Pömp (wrapper)"
+  ],
+  "style": {
+    "background": "none",
+    "color": "black"
+  },
+  "homepage": "https://github.com/m-bain/whisperX",
+  "description": "Sound eXchange (SoX) is a cross-platform audio editing software. It has a command-line interface, and is written in standard C. It is free software, licensed under GPL-2.0-or-later, with libsox licensed under LGPL-2.1-or-later, and distributed by Chris Bagwell through SourceForge.",
+  "type": "console-application",
+  "processingType": "automatic",
+  "supportedTaskTypes": [
+    {
+      "name": "conversion",
+      "preferencesSchemaPath": "./preferences.schema.json",
+      "defaultPreferencesPath": "./preferences.defaults.json",
+      "ioValidationPath": "./io-validation.json",
+      "style": {
+        "color": "white",
+        "backgroundColor": "darkblue"
+      }
+    }
+  ],
+  "sourceFiles": {
+    "includes": [
+      "src/**/*",
+      "lib/**/*",
+      "index.py"
+    ],
+    "excludes": [
+      "__pycache__/**/*",
+      "**/__pycache__/**/*"
+    ]
+  },
+  "beforeInstallation": "pip install",
+  "cli": "python index.py",
+  "pid": ""
+}

@@ -1,0 +1,288 @@
+{
+  "$id": "v1.0.0",
+  "$gui_support" : true,
+  "type": "object",
+  "required": [
+    "version",
+    "$schema"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "title": "schema",
+      "readOnly": true
+    },
+    "version": {
+      "type": "string",
+      "title": "version",
+      "readOnly": true
+    },
+    "task": {
+      "title": "Task type",
+      "type": "string",
+      "enum": [
+        "transcribe",
+        "translate"
+      ],
+      "default": "transcribe",
+      "description": " whether to perform X->X speech recognition ('transcribe') or X->English translation ('translate') (default: transcribe)"
+    },
+    "model": {
+      "title": "Language model",
+      "type": "string",
+      "enum": [
+        "tiny",
+        "tiny.en",
+        "base",
+        "base.en",
+        "small",
+        "small.en",
+        "medium",
+        "medium.en",
+        "large",
+        "large-v2",
+        "large-v3"
+      ],
+      "default": "small",
+      "description": "name of the Whisper model to use"
+    },
+    "language": {
+      "title": "Language",
+      "type": "string",
+      "enum": ["af","am","ar","as","az","ba","be","bg","bn","bo","br","bs","ca","cs","cy","da","de","el","en","es","et","eu","fa","fi","fo","fr","gl","gu","ha","haw","he","hi","hr","ht","hu","hy","id","is","it","ja","jw","ka","kk","km","kn","ko","la","lb","ln","lo","lt","lv","mg","mi","mk","ml","mn","mr","ms","mt","my","ne","nl","nn","no","oc","pa","pl","ps","pt","ro","ru","sa","sd","si","sk","sl","sn","so","sq","sr","su","sv","sw","ta","te","tg","th","tk","tl","tr","tt","uk","ur","uz","vi","yi","yo","yue","zh"],
+      "description": "language spoken in the audio, specify None to perform language detection"
+    },
+    "asr": {
+      "title": "ASR",
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "chunk_size": {
+          "title": "Chunk size",
+          "type": "integer",
+          "default": 30,
+          "description": "Chunk size for merging VAD segments. Default is 30, reduce this if the chunk is too long."
+        },
+        "temperature": {
+          "title": "Temperature",
+          "type": "number",
+          "default": 0,
+          "description": "Temperature to use for sampling"
+        },
+        "temperature_increment_on_fallback": {
+          "title": "Temperature increment on fallback",
+          "type": "number",
+          "default": 0.2,
+          "description": "temperature to increase when falling back when the decoding fails to meet either of the thresholds below"
+        },
+        "temperatures": {
+          "type": "array",
+          "default": [
+            0.0,
+            0.2,
+            0.4,
+            0.6,
+            0.8,
+            1.0
+          ],
+          "items": {
+            "type": "number",
+            "description": "Temperature to use for sampling"
+          }
+        },
+        "best_of": {
+          "title": "Best of",
+          "type": "integer",
+          "default": 5,
+          "description": "Number of candidates when sampling with non-zero temperature"
+        },
+        "beam_size": {
+          "title": "Beam size",
+          "type": "integer",
+          "default": 5,
+          "description": "Number of beams in beam search, only applicable when temperature is zero"
+        },
+        "patience": {
+          "title": "Patience",
+          "type": "number",
+          "default": 1.0,
+          "description": "Optional patience value to use in beam decoding, as in https://arxiv.org/abs/2204.05424, the default (1.0) is equivalent to conventional beam search"
+        },
+        "length_penalty": {
+          "title": "Length penality",
+          "type": "number",
+          "default": 1.0,
+          "description": "Optional token length penalty coefficient (alpha) as in https://arxiv.org/abs/1609.08144, uses simple length normalization by default"
+        },
+        "suppress_tokens": {
+          "title": "Suppress tokens",
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "default": [
+            -1
+          ],
+          "description": "list of token ids to suppress during sampling; '-1' will suppress most special characters except common punctuations"
+        },
+        "suppress_numerals": {
+          "title": "Suppress numerals",
+          "type": "boolean",
+          "default": false,
+          "description": "Whether to suppress numeric symbols and currency symbols during sampling, since wav2vec2 cannot align them correctly"
+        },
+        "condition_on_previous_text": {
+          "title": "Condition on previous text",
+          "type": "boolean",
+          "default": false,
+          "description": "if True, provide the previous output of the model as a prompt for the next window; disabling may make the text inconsistent across windows, but the model becomes less prone to getting stuck in a failure loop"
+        },
+        "compression_ratio_threshold": {
+          "title": "Compression ratio threshold",
+          "type": "number",
+          "default": 2.4,
+          "description": "if the gzip compression ratio is higher than this value, treat the decoding as failed"
+        },
+        "log_prob_threshold": {
+          "title": "Log probability threshold",
+          "type": "number",
+          "default": -1.0,
+          "description": "if the average log probability is lower than this value, treat the decoding as failed"
+        },
+        "no_speech_threshold": {
+          "title": "No speech threshold",
+          "type": "number",
+          "default": 0.6,
+          "description": "if the probability of the <|nospeech|> token is higher than this value AND the decoding has failed due to `logprob_threshold`, consider the segment as silence"
+        }
+      }
+    },
+    "alignment": {
+      "title": "Alignment",
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "interpolate_method": {
+          "title": "Interpolate method",
+          "type": "string",
+          "default": "nearest",
+          "enum": [
+            "nearest",
+            "linear",
+            "ignore"
+          ],
+          "description": "For word .srt, method to assign timestamps to non-aligned words, or merge them into neighbouring."
+        },
+        "return_char_alignments": {
+          "title": "Return char alignments",
+          "type": "boolean",
+          "default": false,
+          "description": "Return character-level alignments in the output json file"
+        }
+      }
+    },
+    "vad": {
+      "title": "Voice activity detection",
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "vad_onset": {
+          "title": "Onset",
+          "type": "number",
+          "default": 0.5,
+          "description": "Onset threshold for VAD (see pyannote.audio), reduce this if speech is not being detected"
+        },
+        "vad_offset": {
+          "title": "Offset",
+          "type": "number",
+          "default": 0.363,
+          "description": "Offset threshold for VAD (see pyannote.audio), reduce this if speech is not being detected."
+        }
+      }
+    },
+    "diarization": {
+      "title": "Diarization",
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Apply diarization to assign speaker labels to each segment/word",
+          "default": true
+        },
+        "min_speakers": {
+          "title": "Min. speakers",
+          "type": "integer",
+          "description": "Minimum number of speakers to in audio file"
+        },
+        "max_speakers": {
+          "title": "Max. speakers",
+          "type": "integer",
+          "description": "Maximum number of speakers to in audio file"
+        },
+        "num_speakers": {
+          "title": "Number of speakers",
+          "type": "integer",
+          "description": "Number of speakers to in audio file"
+        }
+      }
+    },
+    "export": {
+      "title": "Export",
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "highlight_words": {
+          "title": "Highlight words",
+          "type": "boolean",
+          "default": false,
+          "description": "(not possible with --no_align) underline each word as it is spoken in srt and vtt"
+        },
+        "max_line_width": {
+          "title": "Max. line width",
+          "type": "number",
+          "default": 0,
+          "description": "(not possible with --no_align) the maximum number of characters in a line before breaking the line"
+        },
+        "max_line_count": {
+          "title": "Max. line count",
+          "type": "number",
+          "default": 0,
+          "description": "(not possible with --no_align) the maximum number of lines in a segment"
+        },
+        "output_format": {
+          "title": "Output formats",
+          "type": "array",
+          "uniqueItems": true,
+          "minItems": 1,
+          "additionalItems": false,
+          "description": "format of the output file; if not specified, all available formats will be produced",
+          "items": {
+            "type": "string",
+            "enum": [
+              "srt",
+              "vtt",
+              "txt",
+              "tsv",
+              "json",
+              "aud"
+            ]
+          },
+          "default": [
+            "srt",
+            "vtt",
+            "txt",
+            "tsv",
+            "json",
+            "aud"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "$schema": "preferences.schema.json",
+  "version": "1.0.0",
+  "naming": "{{name}}_{{sequNumber}}",
+  "skipPartsWithContent": "(^$)|(^\\s*<P>\\s*$)",
+  "data": {
+    "overview": ["CSV", "JSON"],
+    "textPerSequence": true
+  }
+}

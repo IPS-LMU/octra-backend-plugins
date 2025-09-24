@@ -134,7 +134,7 @@ In both cases the OCB decides which task needs to be run next. If your tool is r
 
 ### CLI needed for tools
 
-A CLI (command line interface) is mandatory for automatic and manual tools. You find examples/wrappers for some coding languages in this repository in `plugins/tools/<coding-language>/console-application`. At the moment only node is up to date.
+A CLI (command line interface) is mandatory for automatic and manual tools. You find templates for some coding languages in this repository in `templates/tools/<coding-language>/console-application`. Examples can be found in `plugins/tools` directory.
 
 ### Requirements
 

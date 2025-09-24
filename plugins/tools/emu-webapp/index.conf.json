@@ -1,0 +1,34 @@
+{
+  "$schema": "index.conf.schema.json",
+  "name": "Emu Web-App",
+  "version": "1.5.0",
+  "authors": [
+    "Raphael Winkelmann", "Georg Räß"
+  ],
+  "style": {
+    "icon": "/assets/EMU-webAppEmu.svg",
+    "background": "#0dc5ff",
+    "color": "white"
+  },
+  "homepage": "https://www.bas.uni-muenchen.de/~jmh/lehre/Rdf/EMU-SDMS/lesson6/06-emu-webApp.html",
+  "manual_url": "/web/manuals/emu-webapp",
+  "description": "The EMU-webApp is an online and offline web application for labeling, visualizing and correcting speech and derived speech data. ",
+  "type": "web-application",
+  "processingType": "manual",
+  "supportedTaskTypes": [
+    {
+      "name": "annotation",
+      "preferencesSchemaPath": "./preferences.schema.json",
+      "defaultPreferencesPath": "./preferences.defaults.json",
+      "ioValidationPath": "./io-validation.json",
+      "style": {
+        "color": "black",
+        "backgroundColor": "#ffc107"
+      }
+    }
+  ],
+  "url": "http://localhost:9000/",
+  "beforeInstallation": "npm install",
+  "cli": "node index.mjs",
+  "pid": ""
+}

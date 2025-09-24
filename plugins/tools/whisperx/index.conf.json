@@ -1,0 +1,39 @@
+{
+  "$schema": "index.conf.schema.json",
+  "name": "WhisperX",
+  "version": "1.0.0",
+  "authors": [
+    "Max Bain (whisperx)",
+    "Julian Pömp (wrapper)"
+  ],
+  "style": {
+    "background": "none",
+    "color": "black"
+  },
+  "homepage": "https://github.com/m-bain/whisperX",
+  "description": "This repository provides fast automatic speech recognition (70x realtime with large-v2) with word-level timestamps and speaker diarization.",
+  "type": "console-application",
+  "processingType": "automatic",
+  "supportedTaskTypes": [
+    {
+      "name": "asr",
+      "preferencesSchemaPath": "./preferences.schema.json",
+      "defaultPreferencesPath": "./preferences.defaults.json",
+      "ioValidationPath": "./io-validation.json",
+      "style": {
+        "color": "white",
+        "backgroundColor": "purple"
+      }
+    }
+  ],
+  "sourceFiles": {
+    "includes": [
+      "src/**/*",
+      "index.py",
+      "requirements.txt"
+    ]
+  },
+  "beforeInstallation": "pip install",
+  "cli": "python index.py",
+  "pid": ""
+}

@@ -1,0 +1,49 @@
+{
+  "inputs": {
+    "name": "at least one audio file",
+    "description": "Needs at least one audio file (*.wav/*.mp3/*.ogg/*.mp4)",
+    "combine": {
+      "type": "and",
+      "expressions": [
+        {
+          "select": ">= 1",
+          "name": "audiofile",
+          "description": "",
+          "with": [
+            {
+              "mimeType": [
+                "audio/wav",
+                "audio/vnd.wav",
+                "audio/x-wav",
+                "audio/vnd.wave",
+                "audio/wave",
+                "audio/x-pn-wav",
+                "audio/mpeg",
+                "audio/ogg",
+                "audio/mp4"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "outputs": {
+    "name": "at least one transcript file",
+    "combine": {
+      "type": "and",
+      "expressions": [
+        {
+          "select": ">= 1",
+          "name": "transcript",
+          "description": "Needs a transcript file",
+          "with": {
+            "extension": [
+              ".srt", ".vtt", ".txt", ".tsv", ".json", ".aud"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

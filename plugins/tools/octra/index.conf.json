@@ -1,0 +1,83 @@
+{
+  "$schema": "index.conf.schema.json",
+  "name": "octra",
+  "version": "1.9.9",
+  "authors": [
+    "Julian Pömp",
+    "Christoph Draxler"
+  ],
+  "homepage": "/features",
+  "manual_url": "/web/manuals/octra",
+  "style": {
+    "icon": "/assets/img/icons/64x64.png",
+    "background": "#009440ff",
+    "color": "white"
+  },
+  "description": "Octra is a modern web application for the orthographic transcription of audio files.",
+  "type": "web-application",
+  "processingType": "manual",
+  "supportedTaskTypes": [
+    {
+      "name": "annotation",
+      "preferencesSchemaPath": "./preferences.schema.json",
+      "defaultPreferencesPath": "./preferences.defaults.json",
+      "ioValidationPath": "./io-validation.json",
+      "style": {
+        "color": "black",
+        "backgroundColor": "#ffc107"
+      },
+      "neededAssets": {
+        "combine": {
+          "type": "and",
+          "expressions": [
+            {
+              "name": "guidelines",
+              "select": ">= 1",
+              "with": [
+                {
+                  "extension": [
+                    ".json"
+                  ],
+                  "defaultName": "guidelines_en",
+                  "defaultFile": "assets/task_types/guidelines.json",
+                  "schemaFile": "assets/task_types/guidelines.schema.json",
+                  "mimeType": [
+                    "application/json"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "functions",
+              "select": "1",
+              "with": [
+                {
+                  "extension": [
+                    ".js"
+                  ],
+                  "defaultName": "functions",
+                  "defaultFile": "assets/task_types/functions.js",
+                  "mimeType": [
+                    "application/javascript"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "sourceFiles": {
+    "includes": [
+      "src/**/*",
+      "index.mjs",
+      "assets/**/*"
+    ]
+  },
+  "cli": "node index.mjs",
+  "beforeInstallation": "npm install",
+  "needsAppToken": true,
+  "url": "http://localhost:5321",
+  "pid": ""
+}

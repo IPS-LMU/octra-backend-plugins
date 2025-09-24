@@ -1,0 +1,180 @@
+{
+  "$id": "v1.0.0",
+  "$gui_support": true,
+  "type": "object",
+  "required": [
+    "version",
+    "$schema",
+    "conversion"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "title": "schema",
+      "readOnly": true
+    },
+    "version": {
+      "type": "string",
+      "title": "version",
+      "readOnly": true
+    },
+    "conversion": {
+      "title": "Conversion",
+      "type": "object",
+      "properties": {
+        "output": {
+          "type": "object",
+          "title": "Output",
+          "required": [
+            "targetFormat"
+          ],
+          "properties": {
+            "targetFormat": {
+              "title": "Target format",
+              "type": "string",
+              "enum": [
+                "8svx",
+                "aif",
+                "aifc",
+                "aiff",
+                "aiffc",
+                "al",
+                "amb",
+                "amr-nb",
+                "amr-wb",
+                "anb",
+                "au",
+                "avr",
+                "awb",
+                "caf",
+                "cdda",
+                "cdr",
+                "cvs",
+                "cvsd",
+                "cvu",
+                "dat",
+                "dvms",
+                "f32",
+                "f4",
+                "f64",
+                "f8",
+                "fap",
+                "flac",
+                "fssd",
+                "gsm",
+                "gsrt",
+                "hcom",
+                "htk",
+                "ima",
+                "ircam",
+                "la",
+                "lpc",
+                "lpc10",
+                "lu",
+                "mat",
+                "mat4",
+                "mat5",
+                "maud",
+                "mp2",
+                "mp3",
+                "nist",
+                "ogg",
+                "paf",
+                "prc",
+                "pvf",
+                "raw",
+                "s1",
+                "s16",
+                "s2",
+                "s24",
+                "s3",
+                "s32",
+                "s4",
+                "s8",
+                "sb",
+                "sd2",
+                "sds",
+                "sf",
+                "sl",
+                "sln",
+                "smp",
+                "snd",
+                "sndfile",
+                "sndr",
+                "sndt",
+                "sou",
+                "sox",
+                "sph",
+                "sw",
+                "txw",
+                "u1",
+                "u16",
+                "u2",
+                "u24",
+                "u3",
+                "u32",
+                "u4",
+                "u8",
+                "ub",
+                "ul",
+                "uw",
+                "vms",
+                "voc",
+                "vorbis",
+                "vox",
+                "w64",
+                "wav",
+                "wavpcm",
+                "wv",
+                "wve",
+                "xa",
+                "xi"
+              ],
+              "default": "wav",
+              "description": "The audio format the input files are going to be converted to."
+            },
+            "channels": {
+              "title": "Channels",
+              "name": "channels",
+              "type": "number",
+              "description": "Invoke a simple algorithm to change the number of channels in the audio signal to the given number CHANNELS: mixing if decreasing the number of channels or duplicating if increasing the number of channels.",
+              "enum": [
+                1,
+                2
+              ]
+            },
+            "sampleRate": {
+              "title": "Sample Rate",
+              "type": "number",
+              "description": "Output sample rate",
+              "enum": [
+                8000,
+                16000,
+                22500,
+                44100
+              ]
+            }
+          }
+        },
+        "effects": {
+          "name": "effects",
+          "type": "object",
+          "title": "Effects",
+          "description": "In addition to converting, playing and recording audio files, SoX can be used to invoke a number of audio `effects'",
+          "properties": {
+            "remix": {
+              "title": "Remix",
+              "name": "remix",
+              "type": "array",
+              "description": "Select and mix input audio channels into output audio channels.",
+              "items": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

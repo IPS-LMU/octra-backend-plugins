@@ -1,0 +1,39 @@
+{
+  "$schema": "preferences.schema.json",
+  "version": "1.0.0",
+  "model": "small",
+  "task": "transcribe",
+  "asr": {
+      "beam_size": 5,
+      "best_of": 5,
+      "chunk_size": 30,
+      "patience": 1,
+      "length_penalty": 1,
+      "temperature": 0,
+      "temperature_increment_on_fallback": 0.2,
+      "temperatures": [0.0, 0.2, 0.4, 0.6, 0.8, 1.0],
+      "compression_ratio_threshold": 2.4,
+      "log_prob_threshold": -1.0,
+      "no_speech_threshold": 0.6,
+      "condition_on_previous_text": false,
+      "suppress_tokens": [-1],
+      "suppress_numerals": false
+  },
+  "vad": {
+      "vad_onset": 0.500,
+      "vad_offset": 0.363
+  },
+  "alignment": {
+      "enabled": true,
+      "interpolate_method": "nearest",
+      "return_char_alignments": false
+  },
+  "diarization": {
+      "enabled": true
+  },
+  "export": {
+    "highlight_words": false,
+    "max_line_count": 2,
+    "output_format": ["srt", "vtt", "txt", "tsv", "json", "aud"]
+  }
+}

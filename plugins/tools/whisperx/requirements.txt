@@ -1,0 +1,4 @@
+jsonmerge
+torchvision==0.15.0
+torchaudio==2.0.0
+torchaudio==2.0.0

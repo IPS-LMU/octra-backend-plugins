@@ -1,0 +1,7 @@
+{
+  "$schema": "preferences.schema.json",
+  "version": "1.0.0",
+  "conversion": {
+    "targetFormat": "wav"
+  }
+}

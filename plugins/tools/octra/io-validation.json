@@ -1,0 +1,85 @@
+{
+  "inputs": {
+    "name": "one audio file and one optional transcript",
+    "description": "One audio file (*.wav / *.ogg / *.mp3 / *.flac / *.m4a) and one optional transcript file.",
+    "combine": {
+      "type": "and",
+      "expressions": [
+        {
+          "select": "1",
+          "name": "audiofile",
+          "description": "",
+          "with": [
+            {
+              "size": "<= 1.9GB",
+              "mimeType": ["audio/wav", "audio/wave", "audio/x-wav"],
+              "extension": [".wav"]
+            },
+            {
+              "size": "<= 300MB",
+              "extension": [".mp3", ".m4a", ".flac", ".ogg"]
+            }
+          ]
+        },
+        {
+          "select": "<= 1",
+          "name": "transcript",
+          "description": "Transcript file",
+          "with": [
+            {
+              "mimeType": ["application/json"],
+              "extension": ["_annot.json"]
+            },
+            {
+              "extension": [".ctm"]
+            },
+            {
+              "extension": [".eaf"]
+            },
+            {
+              "extension": [".par"]
+            },
+            {
+              "extension": [".Table"]
+            },
+            {
+              "extension": [".TextGrid"]
+            },
+            {
+              "extension": [".srt"]
+            },
+            {
+              "extension": [".txt"],
+              "mimeType": ["text/plain"]
+            },
+            {
+              "extension": [".vtt"]
+            },
+            {
+              "extension": [".json"]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "outputs": {
+    "name": "One transcript file",
+    "description": "One transcript file",
+    "combine": {
+      "type": "and",
+      "expressions": [
+        {
+          "select": "1",
+          "name": "transcript",
+          "description": "The transcribed content of an audio file",
+          "with": {
+            "mimeType": ["application/json"],
+            "extension": ["_annot.json"],
+            "content": "AnnotJSON"
+          }
+        }
+      ]
+    }
+  }
+}

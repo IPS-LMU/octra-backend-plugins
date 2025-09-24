@@ -1,0 +1,37 @@
+{
+  "$schema": "index.conf.schema.json",
+  "name": "MediaCutter",
+  "version": "1.0.0",
+  "authors": [
+    "Julian Pömp"
+  ],
+  "style": {
+    "background": "none",
+    "color": "black"
+  },
+  "status": "experimental",
+  "description": "MediaCutter slices a given audio file with a given transcript into pieces. It uses ffmpeg and sox under the hood.",
+  "type": "console-application",
+  "processingType": "automatic",
+  "supportedTaskTypes": [
+    {
+      "name": "cutting",
+      "preferencesSchemaPath": "./preferences.schema.json",
+      "defaultPreferencesPath": "./preferences.defaults.json",
+      "style": {
+        "color": "black",
+        "backgroundColor": "#9ad5ca"
+      }
+    }
+  ],
+  "sourceFiles" : {
+    "includes": [
+      "src/**/*",
+      "lib/**/*",
+      "index.mjs"
+    ]
+  },
+  "beforeInstallation": "npm install",
+  "cli": "node index.mjs",
+  "pid": ""
+}
