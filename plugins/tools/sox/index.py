@@ -80,21 +80,25 @@ parser_uninstall.set_defaults(command="uninstall")
 
 args = parser.parse_args()
 
-if "version" in args:
-  print(indexConfig.version)
-  exit(0)
+try:
+  if "version" in args:
+    print(indexConfig.version)
+    exit(0)
 
-if args.command == "install":
-  InstallCommand(CONFIG).install(args)
-elif args.command == "update":
-  UpdateCommand(CONFIG).update(args)
-elif args.command == "run":
-  CONFIG["temp_dir"] = args.temp_dir
-  options = json.loads(args.options)
-  inputs = json.loads(args.inputs)
-  outputs = json.loads(args.outputs)
-  task = json.loads(args.task)
-  RunCommand(CONFIG, options, inputs, outputs, task).run()
-elif args.command == "uninstall":
-  UninstallCommand(CONFIG).uninstall()
+  if args.command == "install":
+    InstallCommand(CONFIG).install(args)
+  elif args.command == "update":
+    UpdateCommand(CONFIG).update(args)
+  elif args.command == "run":
+    CONFIG["temp_dir"] = args.temp_dir
+    options = json.loads(args.options)
+    inputs = json.loads(args.inputs)
+    outputs = json.loads(args.outputs)
+    task = json.loads(args.task)
+    RunCommand(CONFIG, options, inputs, outputs, task).run()
+  elif args.command == "uninstall":
+    UninstallCommand(CONFIG).uninstall()
+except AttributeError:
+  parser.print_help()
+  parser.exit()
 

@@ -1,3 +1,2 @@
 jsonmerge
 pyyaml
-numpy

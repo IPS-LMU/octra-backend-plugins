@@ -1,4 +1,5 @@
-from .command import Command
+from lib.command import Command
+
 
 class InstallCommand(Command):
 

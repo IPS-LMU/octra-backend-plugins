@@ -3,9 +3,9 @@ import argparse
 import os
 import yaml
 import json
-from src.commands.install_command import InstallCommand
-from src.commands.update_command import UpdateCommand
-from src.commands.uninstall_command import UninstallCommand
+from src.install_command import InstallCommand
+from src.update_command import UpdateCommand
+from src.uninstall_command import UninstallCommand
 import os
 import pathlib
 
@@ -58,8 +58,12 @@ subparsers = parser.add_subparsers(title="commands", description="Commands that 
 # INSTALL
 parser_install = subparsers.add_parser("install", help="The OCB runs this command on installation.",
                                        description="The OCB runs this command on installation.")
-parser_install.add_argument("--destination_path",
-                            help="Path to a tool folder the current version should be migrated to.", required=True)
+parser_install.add_argument("--api_url",
+                            help="URL to the API", required=False)
+parser_install.add_argument("--web_path",
+                            help="Path to the folder for web apps. Only needed if serving web apps is enabled in the OCB.", required=False)
+parser_install.add_argument("--app_token",
+                            help="API token for this tool. Only available if needsAppToken in index.conf.json is set to true.", required=False)
 parser_install.set_defaults(command="install")
 
 # RUN
@@ -67,22 +71,30 @@ parser_run = subparsers.add_parser("run", prog="run",
                                    help="The bot runs this tool with given parameters as described in the specification.",
                                    description="The bot runs this tool with given parameters as described in the specification.")
 parser_run.add_argument(
-  "--task", help="ID of the current task", type=str, required=True)
+  "--task", help="JSON object containing the task id and the chain index", type=str, required=True)
 parser_run.add_argument(
-  "--options", help="JSON object containing options", type=str, required=True)
+  "--options", help="JSON object containing options for a given tool configuration. The structure resembles the schema file you added to the tool folder", type=str, required=True)
 parser_run.add_argument(
-  "--inputs", help="JSON array with file inputs", type=str, required=True)
+  "--inputs", help="JSON array of input files for the current task. See JSON Format", type=str, required=False)
 parser_run.add_argument(
-  "--outputs", help="JSON array with file outputs", type=str, required=True)
+  "--outputs", help="SON array of output files for the current task. See JSON Format", type=str, required=False)
 parser_run.add_argument(
-  "--temp_dir", help="Path to a temp folder to save output files", type=str, required=True)
+  "--temp_dir", help="Absolute path to a temporary directory. If you need to generate files, you are allowed to save them here. The files are going to be moved later when the OCB retrieves the results.", type=str, required=True)
+parser_run.add_argument(
+  "--app_token", help="API token for this tool. Only available if needsAppToken in index.conf.json is set to true.", type=str, required=False)
+parser_run.add_argument(
+  "--api_url", help="URL to the API", type=str, required=False)
 parser_run.set_defaults(command="run")
 
 # UPDATE
 parser_update = subparsers.add_parser("update", help="The OCB runs this command on update.",
                                       description="The OCB runs this command on update.")
 parser_update.add_argument(
-  "--destination_path", help="Path to a folder of the same tool with a previous version.", type=str, required=True)
+  "--destination_path", help="Destination of a target folder the version should be upgraded to.", type=str, required=True)
+parser_update.add_argument(
+  "--app_token", help="API token for this tool. Only available if needsAppToken in index.conf.json is set to true.", type=str, required=False)
+parser_update.add_argument(
+  "--api_url", help="URL to the API", type=str, required=False)
 parser_update.set_defaults(command="update")
 
 # UNINSTALL
@@ -96,15 +108,15 @@ args = parser.parse_args()
 try:
   if "version" in args:
     print(indexConfig.version)
-    sys.exit(0)
+    exit(0)
 
   if args.command == "install":
-    InstallCommand(CONFIG).install()
+    InstallCommand(CONFIG).install(args)
   elif args.command == "update":
-    UpdateCommand(CONFIG).update(args.destination_path)
+    UpdateCommand(CONFIG).update(args)
   elif args.command == "run":
     # IMPORTANT: import WhisperWrapper AFTER setting env variables
-    from src.commands.run_command import RunCommand
+    from src.run_command import RunCommand
 
     CONFIG["temp_dir"] = args.temp_dir
     options = json.loads(args.options)

@@ -8,8 +8,8 @@ import re
 import json
 import whisperx
 from whisperx.utils import WriteSRT, WriteVTT
-from ..functions import remove_key, output_status_event
-from .command import Command
+from lib.functions import remove_key, output_status_event
+from lib.command import Command
 
 class RunCommand(Command):
   inputs = []
@@ -106,7 +106,7 @@ class RunCommand(Command):
   def validate_inputs(self):
     error = False
 
-    if self.inputs == None or len(self.inputs) == 0:
+    if self.inputs is None or len(self.inputs) == 0:
       output_status_event("failed", 0, "Empty inputs.")
       error = True
 

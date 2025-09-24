@@ -1,6 +1,5 @@
 import glob
 import itertools
-import json
 import os
 import shutil
 import tempfile
@@ -66,7 +65,7 @@ class StaticFilesMigration(Migration):
 
       if os.path.isfile(source):
         print(f'---> replace ${source}\n\t\t-> {destination}')
-        os.unlink(destination)
+        try_remove(destination)
         shutil.copy(source, destination)
 
   def replace_source_files(self, destination_folder, previous_index_config, new_index_config):

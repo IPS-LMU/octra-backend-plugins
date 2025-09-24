@@ -29,8 +29,14 @@
   "sourceFiles": {
     "includes": [
       "src/**/*",
+      "lib/**/*",
       "index.py",
-      "requirements.txt"
+      "requirements.txt",
+      "config.yaml"
+    ],
+    "excludes": [
+      "__pycache__/**/*",
+      "**/__pycache__/**/*"
     ]
   },
   "beforeInstallation": "pip install",

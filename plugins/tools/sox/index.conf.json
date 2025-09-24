@@ -30,7 +30,8 @@
     "includes": [
       "src/**/*",
       "lib/**/*",
-      "index.py"
+      "index.py",
+      "requirements.txt"
     ],
     "excludes": [
       "__pycache__/**/*",

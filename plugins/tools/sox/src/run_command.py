@@ -108,6 +108,7 @@ class RunCommand(Command):
 
     if len(audio_files) == 0:
         output_status_event("failed", 0, "Can't find audio files.")
+        return
 
     for i in range(0, len(audio_files)):
         file = audio_files[i]
