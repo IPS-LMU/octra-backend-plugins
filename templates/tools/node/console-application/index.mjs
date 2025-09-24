@@ -1,9 +1,10 @@
 import { program } from 'commander';
 import { InstallCommand, RunCommand, UninstallCommand, UpdateCommand } from './src/index.mjs';
 import { readFile } from 'node:fs/promises';
+import {dirname} from "node:path";
 
 const globalConfig = {};
-process.chdir(import.meta.dirname);
+process.chdir(dirname(process.argv[1]));
 
 async function main() {
   const indexConfig = JSON.parse(
@@ -11,13 +12,25 @@ async function main() {
   );
 
   program
-    .name('media-cutter')
+    .name('example-tool')
     .description('Some description')
     .version(indexConfig.version);
 
   // command INSTALL
   program
     .command('install')
+    .option(
+      '--web_path <string>',
+      'Path to the folder for web apps. Only needed if serving web apps is enabled in the OCB.'
+    )
+    .option(
+      "--api_url <string>",
+      "URL to the API"
+    )
+    .option(
+      "--app_token <string>",
+      "API token for this tool. Only available if needsAppToken in index.conf.json is set to true."
+    )
     .description('The OCB runs this command on installation.')
     .action(async (args) => {
       const command = new InstallCommand(globalConfig);
@@ -28,7 +41,7 @@ async function main() {
   program
     .command('run')
     .description('The OCB bot runs this command with given task data.')
-    .option(
+    .requiredOption(
       '--task <string>',
       'JSON object containing the task id and the chain index'
     )
@@ -44,9 +57,17 @@ async function main() {
       '--outputs <string>',
       'JSON array of output files for the current task. See JSON Format'
     )
-    .option(
+    .requiredOption(
       '--temp_dir <string>',
       'Absolute path to a temporary directory. If you need to generate files, you are allowed to save them here. The files are going to be moved later when the OCB retrieves the results.'
+    )
+    .option(
+      "--app_token <string>",
+      "API token for this tool. Only available if needsAppToken in index.conf.json is set to true."
+    )
+    .option(
+      "--api_url <string>",
+      "URL to the API"
     )
     .action(async (args) => {
       const command = new RunCommand(globalConfig);
@@ -57,9 +78,17 @@ async function main() {
   program
     .command('update')
     .description('The OCB runs this command on update.')
-    .option(
+    .requiredOption(
       '--destination_path <string>',
       'Destination of a target folder the version should be upgraded to.'
+    )
+    .option(
+      "--app_token <string>",
+      "API token for this tool. Only available if needsAppToken in index.conf.json is set to true."
+    )
+    .option(
+      "--api_url <string>",
+      "URL to the API"
     )
     .action(async (args) => {
       const command = new UpdateCommand(globalConfig);
@@ -69,7 +98,7 @@ async function main() {
   // command UNINSTALL
   program
     .command('uninstall')
-    .description('The OCB runs this command on uninstallation.')
+    .description('The OCB runs this command on uninstallation. It does not remove the tool folder itself.')
     .action(async (args) => {
       const command = new UninstallCommand(globalConfig);
       await command.uninstall(args);

@@ -18,18 +18,20 @@
       "name": "editing",
       "preferencesSchemaPath": "./preferences.schema.json",
       "defaultPreferencesPath": "./preferences.defaults.json",
+      "ioValidationPath": "./io-validation.json",
       "style": {
         "color": "black",
         "backgroundColor": "#9ad5ca"
       }
     }
   ],
-  "sourceFiles" : {
+  "sourceFiles": {
     "includes": [
       "src/**/*",
       "index.mjs"
     ]
   },
-  "path": "node index.mjs",
+  "cli": "node index.mjs",
+  "beforeInstallation": "npm install",
   "pid": ""
 }

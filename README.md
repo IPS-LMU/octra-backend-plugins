@@ -27,13 +27,15 @@ Clone or download this repository and copy the template folder fitting your pref
 In order to inject a plugin of type `tool` you need to create a folder named like your tool without special characters. The folder should have the following structure:
 
 - &lt;tool_name&gt;
-  - **index.conf.json (required)**: Entry point of the package. It defines all important meta data and configuration for OCB to run the tool.
-  - **io-validation.json (required)**: The OCB validates IO (files) uploaded by a user in order to evaluate if they are compatible with a given tool. See [json-sets](https://www.npmjs.com/package/@octra/json-sets) package for more information.
-  - **preferences.defaults.json**: JSON file that contains default settings for the tool. (required)
-  - **preferences.schema.json**: JSON Schema file for validating the settings given by a user. It should contain descriptions for each offered option. (required)
-  - **Readme.md**: File that describes the tool and important steps to take on install/update/uninstall.
+  - **index.conf.json**: Entry point of the package. It defines all important meta data and configuration for OCB to run the tool.
+  - **io-validation.json**: The OCB validates IO (files) uploaded by a user in order to evaluate if they are compatible with a given tool. See [json-sets](https://www.npmjs.com/package/@octra/json-sets) package for more information.
+  - **preferences.defaults.json** (optional): JSON file that contains default settings for the tool. (required)
+  - **preferences.schema.json** (optional): JSON Schema file for validating the settings given by a user. It should contain descriptions for each offered option. (required)
+  - **README.md**: File that describes the tool and important steps to take on install/update/uninstall.
+  - **LICENSE.md** (optional): Text file with the license of the tool
+  - **CHANGELOG.md** (optional): Text file containing changes for each version
 
-More files can be appended to the folder related to the tool. E.g. if you have a console-application coded with Python, it makes sense to add files like `requirements.txt`, a config file for the application and the source code. See [python example](plugins/tools/python/console-application). 
+More files can be appended to the folder related to the tool. E.g. if you have a console-application coded with Python, it makes sense to add files like `requirements.txt`, a config file for the application and the source code. See [python example](templates/tools/python/console-application).
 
 ## index.conf.json
 
@@ -41,7 +43,7 @@ The index.conf.json file is the most important file in a tool package. It define
 
 ### Definition of assets needed on run time
 
-In the index.conf.json you can add assets to the list of `supportedTaskTypes`. Additionally to the the JSON properties defined by [JSON sets](https://www.npmjs.com/package/@octra/json-sets ) you can optionally add JSON set definition for assets in a additional property `neededAssets`. The only difference to a normal JSON set declaration are the additional properties for expressions:
+In the index.conf.json you can add assets to the list of `supportedTaskTypes`. Additionally to the the JSON properties defined by [JSON sets](https://www.npmjs.com/package/@octra/json-sets) you can optionally add JSON set definition for assets in a additional property `neededAssets`. The only difference to a normal JSON set declaration are the additional properties for expressions:
 
 - **defaultName:** Dafault name for this asset.
 - **defaultFile:** Relative path to the default file for this asset.
@@ -52,7 +54,7 @@ In the index.conf.json you can add assets to the list of `supportedTaskTypes`. A
 
 Octra needs at least one guidelines JSON file and one functions.js file:
 
-````text
+```text
 ...
 "neededAssets": [
   {
@@ -96,7 +98,7 @@ Octra needs at least one guidelines JSON file and one functions.js file:
     }
   }
 ]
-````
+```
 
 ## preferences.schema.json
 
@@ -130,26 +132,41 @@ There are two options for communication between the OCB and a tool:
 
 In both cases the OCB decides which task needs to be run next. If your tool is run automatically it just needs to process the data it receives and return the results. For REST-API see the [API reference](https://clarin.phonetik.uni-muenchen.de/webapps/octra-api/reference).
 
-### Tools for automatic processing locally
+### CLI needed for tools
 
-Tools of type console-application can be run automatically by the OCB. A Bot first verifies that unsigned changes where made to the source code or configuration files. If everything is fine it runs the console application with parameters. [See example project in Python here](plugins/tools/python/console-application).
-
-Because the OCB calls the console application with predefined arguments you have to code a wrapper application that retrieves the arguments and calls your console application as needed. The wrapper application ca be coded in any language as long as it can be run using the terminal on the target machine where OCB is installed.
+A CLI (command line interface) is mandatory for automatic and manual tools. You find examples/wrappers for some coding languages in this repository in `plugins/tools/<coding-language>/console-application`. At the moment only node is up to date.
 
 ### Requirements
 
 1. The console application must support the following commands (for details see commands section):
-  - install: The OCB calls this command on installation.
-  - run: The bot calls this command with supported arguments.
-  - update: The OCB calls this command on update.
-  - uninstall: The OCB calls this command on uninstallation.
+
+- install: The OCB calls this command on installation.
+- run: The bot calls this command with supported arguments.
+- update: The OCB calls this command on update.
+- uninstall: The OCB calls this command on uninstallation.
+- help: Outputs an overview about supported commands.
 
 2. The console application must support the following general arguments:
-  - --version: outputs the current version to the console (semantic versioning, e.g. "1.0.0")
 
-#### Commands
+- --version: outputs the current version to the console (semantic versioning, e.g. "1.0.0")
 
-##### run
+The CLI for your tool may support additional commands and parameters.
+
+### Commands
+
+#### install
+
+This command is called by the OCB on installation. At the time of installation the tool folder is already placed to the tools directory. Calling this command only affects custom changes e.g. installing the web-application to the web apps directory.
+
+Parameters:
+
+- web_path (optional): Path to the web apps folder. This parameter only exists if serving web applications is enabled.
+- app_token (optional): If needsAppToken in index.conf.json is true, this parameter is set. Only relevant for tools that use the REST API.
+- api_url (optional): URL to the API. Only relevant for tools that use the REST API.
+
+#### run
+
+This command is called when a bot from the OCB runs a task using this tool.
 
 1. Make sure that the `run` command accepts the following parameters:
 
@@ -162,12 +179,14 @@ Because the OCB calls the console application with predefined arguments you have
 }
 ```
 
-  - task.id: ID of the task the current tool is applied to.
-  - task.chain_index: The index of the current task in a task chain defined by `use_outputs_from_task`. `chain_index` = 0 means task is the first of a chain, `chain_index` = 1 means second a.s.o. For more information about `chain_index` go to chapter [Logic about chain indices](#logic-about-chain-indices)
+- task.id: ID of the task the current tool is applied to.
+- task.chain_index: The index of the current task in a task chain defined by `use_outputs_from_task`. `chain_index` = 0 means task is the first of a chain, `chain_index` = 1 means second a.s.o. For more information about `chain_index` go to chapter [Logic about chain indices](#logic-about-chain-indices)
 - options: JSON object containing options for a given tool configuration. The structure resembles the schema file you added to the tool folder.
 - inputs: JSON array of input files for the current task. See [JSON Format](#json-format-for-inputs-and-outputs).
 - outputs: JSON array of output files for the current task (optional). Outputs are only available if it's a re-rerun or files where associated as outputs to the task manually. See [JSON Format](#json-format-for-inputs-and-outputs).
 - temp_dir: absolute path to a temporary directory. If you need to generate files, you are allowed to save them here. The files are going to be moved later when the OCB retrieves the results.
+- app_token (optional): If needsAppToken in index.conf.json is true, this parameter is set. Only relevant for tools that use the REST API.
+- api_url (optional): If needsAppToken in index.conf.json is true, this parameter is set. URL to the API. Only relevant for tools that use the REST API.
 
 2. Make sure your tool outputs status messages:
 
@@ -180,8 +199,80 @@ Because the OCB calls the console application with predefined arguments you have
 > [!IMPORTANT]
 > It's recommended to save long outputs to the filesystem and provide absolute paths to the "results" array instead of using the "content" attribute. You are allowed to save files to the temporary directory.
 
-### JSON Format for inputs and outputs
+### update
 
+On update the OCB runs the console application of the new tool package for your tool and applies the changes on the old tool package. There are no update packages, only installation packages containing all files needed for a clean installation. On update the script should apply the changes in migrations and overwrite all old files with the new ones.
+
+Parameters:
+
+- destination_path: Path to the old tool folder.
+- web_path (optional): Path to the web apps folder. This parameter only exists if serving web applications is enabled. A web tool can use this to update its web application.
+- app_token (optional): If needsAppToken in index.conf.json is true, this parameter is set. Only relevant for tools that use the REST API.
+- api_url (optional): URL to the API. Only relevant for tools that use the REST API.
+- 
+Example:
+
+```
+  cd <new_tool_package_folder> && python index.py --destination_path=<path>
+```
+
+In this example the `python index.py` is the command declared in index.conf.json in the property `command`.
+
+#### Update routine
+
+1. Read version x from index.conf.json (old version) with that one from the new package y.
+2. Get all migrations needed to get from version x to y from the new tool package.
+3. Run the migrations sequentially but not the last one. On success update to its new version and continue to the next one. On fail exit the script with a code > 0. See the chapter migration routine for more information.
+4. On the last migration replace all old source files with the new ones before updating to the latest version.
+
+#### Migration routine
+
+A migration should do changes on files outside of the defined `sourceFiles` only. After the last migration all files and folders defined in sourceFiles should be replaced with that ones defined in the `sourceFiles` of the index.conf.json of the installation package.
+
+> [!IMPORTANT]
+Updating a web application (when serving web apps is enabled) and its manual in `<web_folder>` should be done as a migration.
+
+1. Check if there are files outside of the defined `sourceFiles`to delete. Delete these files if existed.
+2. Check for files to change. If these files don't exist in the old tool package, check if these exist in the new tool package. If yes, copy them before applying changes.
+3. Check for files to add. If these files don't exist in the new tool package, output a warning and skip these.
+4. After running the migrations Replace all source files defined in index.conf.json `sourceFiles`.
+5. Update the version in index.conf.json to the version of the current migration.
+
+### uninstall
+
+Runs commands that are needed to uninstall the tool incl. removing the tool folder. A user or the OCB runs this command in the installed tool directory.
+
+Example:
+
+```
+  cd plugins/tools/<tool_pkg> && python index.py uninstall
+```
+
+In this example the `python index.py` is the command declared in index.conf.json in the property `command`.
+
+### help
+
+Outputs a help text with a short overview about all supported commands.
+
+Example:
+```
+Usage: media-cutter [options] [command]
+
+Some description
+
+Options:
+  -V, --version     output the version number
+  -h, --help        display help for command
+
+Commands:
+  install           The OCB runs this command on installation.
+  run [options]     The OCB bot runs this command with given task data.
+  update [options]  The OCB runs this command on update.
+  uninstall         The OCB runs this command on uninstallation.
+  help [command]    display help for command  
+```
+
+## JSON Format for inputs and outputs
 
 ```JSON
 {
@@ -220,11 +311,12 @@ Either `content` or `path` must be set. For outputs (the results of the task you
 > [!IMPORTANT]
 > Text inputs are provided as file paths only.
 
-### Logic about chain indices
+## Logic about chain indices
 
 The OCB calls the console application with the required parameters. The console application has to parse the parameters. The IO given by the parameters needs to be processed in a logical way by given chain_index.
 
-#### Example: 
+#### Example:
+
 If a tool for audio processing needs an audio file for a task and its `chain_index = 2`, but there is no input with `chain_index = 2` (= no input for current task) the tool shall look for an audio file from a previous task:
 
 1. Does an **output** file of the needed type exists of a previous task (`chain_index = 1`)?
@@ -233,9 +325,9 @@ If a tool for audio processing needs an audio file for a task and its `chain_ind
 4. Does an **input** file of the needed type exists of a second previous task (`chain_index = 0`)?
 5. There are no IO for previous tasks (chain_index must be >= 0).
 
-  That is the logic behind the selection of IO using in the OCB.
+That is the logic behind the selection of IO using in the OCB.
 
-### Status messages
+## Status messages
 
 As described earlier you need to output status messages as JSON string without newlines so that the OCB can read and interpret them.
 
@@ -277,10 +369,10 @@ As described earlier you need to output status messages as JSON string without n
 
 > [!IMPORTANT]
 > Make sure to output status events as JSON strings without newline.
-> 
+>
 > - Only append the `results` if your tool finished processing and status is `success`.
 > - If the processing failed output a status event of type `failed` before exiting with code 1.
 
-#### Testing a new tool
+## Testing a new tool
 
 It's recommended to create a new OCB installation with SQLite seperated by the production server. Then copy your tool folder to the `plugins/tools` location. Start the octra-server and login to the web-backend as administrator. Go to `tools` and click on "install". The tool should be activated. Now you can create a tool configuration for the new tool and assign it to free tasks. As soon as the bot is free it runs the tools with the given parameters.

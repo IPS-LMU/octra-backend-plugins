@@ -115,6 +115,11 @@
         }
       }
     },
+    "needsAppToken": {
+      "type": "boolean",
+      "default": false,
+      "description": "Defines if the tool uses the REST API and if it needs an App token to access the API."
+    },
     "path": {
       "type": "string",
       "description": "Path or URL to the tool. For manual, server side tasks you can define here a relative path to the executable including the command, e.g. \"python ./index.py\"."
