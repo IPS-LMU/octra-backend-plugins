@@ -5,9 +5,7 @@ import shutil
 import tempfile
 
 from lib.functions import read_json_file
-
 from lib.migration import Migration
-
 from lib.functions import try_remove, try_copy, normalize_path
 
 
@@ -54,7 +52,9 @@ class StaticFilesMigration(Migration):
       'preferences.defaults.json',
       'preferences.schema.json',
       'README.md',
-      'CHANGELOG.md'
+      'CHANGELOG.md',
+      'pyproject.toml',
+      'uv.lock'
     ]
 
     cwd = os.getcwd()

@@ -1,0 +1,16 @@
+[project]
+name = "ocb_whisperx"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = "~=3.11.0"
+dependencies = [
+    "jsonmerge>=1.9.2",
+    "PyYAML>=6.0.3",
+    "whisperx==3.8.6",
+]
+
+[tool.uv]
+override-dependencies = [
+  "torchcodec ; python_version < '0'"
+]

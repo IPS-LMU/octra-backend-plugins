@@ -1,15 +1,12 @@
-import { Command } from '../lib/command.mjs';
 import chalk from 'chalk';
+import { Command } from '../lib/command.mjs';
 
 export class InstallCommand extends Command {
-  config;
-
-  constructor(config) {
-    super(config);
-    this.config = config;
+  constructor(globalConfig) {
+    super(globalConfig);
   }
 
   async install(args) {
-    console.log(chalk.green("Successfully installed."));
+    this.logger.success(chalk.green('Successfully installed.'));
   }
 }

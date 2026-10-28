@@ -2,9 +2,8 @@
   "$schema": "index.conf.schema.json",
   "name": "MediaCutter",
   "version": "1.0.0",
-  "authors": [
-    "Julian Pömp"
-  ],
+  "supportedServerVersion": "0.9.6",
+  "authors": ["Julian Pömp"],
   "style": {
     "background": "none",
     "color": "black"
@@ -24,12 +23,8 @@
       }
     }
   ],
-  "sourceFiles" : {
-    "includes": [
-      "src/**/*",
-      "lib/**/*",
-      "index.mjs"
-    ]
+  "sourceFiles": {
+    "includes": ["src/**/*", "lib/**/*", "index.mjs"]
   },
   "beforeInstallation": "npm install",
   "cli": "node index.mjs",

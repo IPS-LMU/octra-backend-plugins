@@ -1,11 +1,9 @@
 {
   "$schema": "index.conf.schema.json",
   "name": "Sox",
-  "version": "1.0.0",
-  "authors": [
-    "Chris Bagwell a.o. (sox)",
-    "Julian Pömp (wrapper)"
-  ],
+  "version": "1.1.0",
+  "supportedServerVersion": "0.9.6",
+  "authors": ["Chris Bagwell a.o. (sox)", "Julian Pömp (wrapper)"],
   "style": {
     "background": "none",
     "color": "black"
@@ -27,18 +25,10 @@
     }
   ],
   "sourceFiles": {
-    "includes": [
-      "src/**/*",
-      "lib/**/*",
-      "index.py",
-      "requirements.txt"
-    ],
-    "excludes": [
-      "__pycache__/**/*",
-      "**/__pycache__/**/*"
-    ]
+    "includes": ["src/**/*", "lib/**/*", "index.py", "requirements.txt", "pyproject.toml", "config.yaml"],
+    "excludes": ["__pycache__/**/*", "**/__pycache__/**/*", ".env", ".venv/**/*"]
   },
-  "beforeInstallation": "pip install",
+  "beforeInstallation": "uv sync",
   "cli": "python index.py",
   "pid": ""
 }

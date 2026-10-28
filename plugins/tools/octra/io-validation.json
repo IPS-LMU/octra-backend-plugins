@@ -1,7 +1,7 @@
 {
   "inputs": {
     "name": "one audio file and one optional transcript",
-    "description": "One audio file (*.wav / *.ogg / *.mp3 / *.flac / *.m4a) and one optional transcript file.",
+    "description": "One audio file (*.wav / *.ogg / *.mp3 / *.flac / *.m4a) and one optional transcript file. <b>Wave files must have 16bit signed PCM or 32bit signed PCM encoding</a>.",
     "combine": {
       "type": "and",
       "expressions": [
@@ -16,7 +16,7 @@
               "extension": [".wav"]
             },
             {
-              "size": "<= 300MB",
+              "size": "<= 100MB",
               "extension": [".mp3", ".m4a", ".flac", ".ogg"]
             }
           ]
@@ -65,18 +65,17 @@
   },
   "outputs": {
     "name": "One transcript file",
-    "description": "One transcript file",
+    "description": "An AnnotJSON file with extension _annot.json",
     "combine": {
       "type": "and",
       "expressions": [
         {
-          "select": "1",
+          "select": ">= 0",
           "name": "transcript",
           "description": "The transcribed content of an audio file",
           "with": {
             "mimeType": ["application/json"],
-            "extension": ["_annot.json"],
-            "content": "AnnotJSON"
+            "extension": ["_annot.json"]
           }
         }
       ]

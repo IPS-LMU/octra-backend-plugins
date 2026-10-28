@@ -1,15 +1,12 @@
-import { Command } from '../lib/command.mjs';
+import { Command } from '../lib/index.mjs';
 
 export class RunCommand extends Command {
-  config;
-
-  constructor(config) {
-    super(config);
-    this.config = config;
+  constructor(globalConfig) {
+    super(globalConfig);
   }
 
   async run(args) {
-    console.error('This is a webapplication that can\'t bew run automatically.');
+    this.logger.error("This is a web application that can't bew run automatically.");
     process.exit(1);
   }
 }

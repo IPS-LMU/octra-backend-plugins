@@ -5,9 +5,11 @@ MediaCutter slices a given audio file with a given transcript into pieces. It us
 ## Installation
 
 1. Make sure NodeJS and ffmpeg is installed:
+
 ```shell
 node -v && sox --version && ffmpeg --help
 ```
+
 2. In terminal go to the tool directory and call `npm install`
 3. In OCTRA web-backend go to tools section and install the tool.
 

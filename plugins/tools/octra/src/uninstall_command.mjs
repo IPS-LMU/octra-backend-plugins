@@ -1,11 +1,8 @@
-import { Command } from '../lib/command.mjs';
+import { Command } from '../lib/index.mjs';
 
 export class UninstallCommand extends Command {
-  config;
-
-  constructor(config) {
-    super(config);
-    this.config = config;
+  constructor(globalConfig) {
+    super(globalConfig);
   }
 
   async uninstall(args) {}

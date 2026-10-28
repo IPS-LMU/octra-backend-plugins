@@ -154,6 +154,15 @@
                 22500,
                 44100
               ]
+            },
+            "bitsPerSample": {
+              "title": "Bits per Sample",
+              "default": 16,
+              "type": "number",
+              "description": "Output bits per sample. Octra needs a value of 16",
+              "enum": [
+                16, 32
+              ]
             }
           }
         },

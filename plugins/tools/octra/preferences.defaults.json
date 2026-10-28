@@ -25,7 +25,7 @@
     }
   },
   "languages": ["de", "en"],
-  "interfaces": ["Dictaphone Editor", "Linear Editor", "2D-Editor", "TRN-Editor"],
+  "interfaces": ["Dictaphone Editor", "Matrix-Editor", "2D-Editor", "EMU"],
   "feedback_form": [
     {
       "title": {

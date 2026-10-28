@@ -1,9 +1,4 @@
-export function generateFileSequenceName(
-  schema,
-  audioInfo,
-  segment,
-  numOfSegments
-) {
+export function generateFileSequenceName(schema, audioInfo, segment, numOfSegments) {
   const extractedAudioName = {
     name: audioInfo.name.substring(0, audioInfo.name.lastIndexOf('.')),
     extension: audioInfo.name.substring(audioInfo.name.lastIndexOf('.')),

@@ -1,10 +1,9 @@
 {
   "$schema": "index.conf.schema.json",
   "name": "Emu Web-App",
-  "version": "1.5.0",
-  "authors": [
-    "Raphael Winkelmann", "Georg Räß"
-  ],
+  "version": "1.5.5",
+  "supportedServerVersion": "0.9.6",
+  "authors": ["Raphael Winkelmann", "Georg Räß"],
   "style": {
     "icon": "/assets/EMU-webAppEmu.svg",
     "background": "#0dc5ff",
@@ -27,8 +26,11 @@
       }
     }
   ],
-  "url": "http://localhost:9000/",
+  "url": "http://127.0.0.1:9000/",
   "beforeInstallation": "npm install",
   "cli": "node index.mjs",
-  "pid": ""
+  "pid": "",
+  "sourceFiles": {
+    "includes": ["src/**/*", "index.mjs", "assets/**/*"]
+  }
 }

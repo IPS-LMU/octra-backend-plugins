@@ -1,16 +1,12 @@
-import { Command } from '../lib/command.mjs';
-import { exists, readJSONFile } from '../lib/functions.mjs';
 import { join, resolve } from 'node:path';
-import { writeFile } from 'node:fs/promises';
+import { Command, exists, readJSONFile } from '../lib/index.mjs';
 import { StaticFilesMigration } from './migrations/static-files-migration.mjs';
 
 export class UpdateCommand extends Command {
-  config;
   migrations = [];
 
-  constructor(config) {
-    super(config);
-    this.config = config;
+  constructor(globalConfig) {
+    super(globalConfig);
   }
 
   async update(args) {
@@ -21,85 +17,66 @@ export class UpdateCommand extends Command {
     if (await exists(oldIndexPath)) {
       const oldIndexJSON = await readJSONFile(oldIndexPath);
       if (!oldIndexJSON) {
-        console.log(`Error reading index.conf.json file in destination folder.`);
+        this.logger.error(`Error reading index.conf.json file in destination folder.`);
         process.exit(1);
       }
       const newIndexConfigJSON = await readJSONFile(join(process.cwd(), 'index.conf.json'));
       if (!newIndexConfigJSON) {
-        console.log(`Error reading index.conf.json file in current folder.`);
+        this.logger.error(`Error reading index.conf.json file in current folder.`);
         process.exit(1);
       }
 
-      const migrationsUpToLatest = this.getMigrationsInBetween(
-        oldIndexJSON.version
-      );
-      const migrationsInBetween = migrationsUpToLatest.filter(
-        (a) => a.version !== newIndexConfigJSON.version
-      );
+      const migrationsUpToLatest = this.getMigrationsInBetween(oldIndexJSON.version);
+      const migrationsInBetween = migrationsUpToLatest.filter((a) => a.version !== newIndexConfigJSON.version);
 
       if (oldIndexJSON.version !== newIndexConfigJSON.version) {
-        process.stdout.write(
-          `-> Update tool from ${oldIndexJSON.version} to ${newIndexConfigJSON.version}`
-        );
+        process.stdout.write(`-> Update tool from ${oldIndexJSON.version} to ${newIndexConfigJSON.version}`);
         if (migrationsInBetween.length > 0) {
-          process.stdout.write(
-            ` over ${migrationsInBetween.map((a) => a.version).join(', ')}`
-          );
+          process.stdout.write(` over ${migrationsInBetween.map((a) => a.version).join(', ')}`);
         }
         process.stdout.write('\n');
 
         for (const migration of migrationsUpToLatest) {
-          console.log(`
+          this.logger.verbose(`
 --> Run migration ${migration.version} ...`);
           try {
             await migration.up(destinationPath, webFolderPath);
           } catch (e) {
-            console.log(
-              `--> Error running migration ${migration.version}: ${e}`
-            );
+            this.logger.error(`--> Error running migration ${migration.version}: ${e}`);
             await migration.down(destinationPath, webFolderPath);
-            console.log('--> Aborted migration.');
+            this.logger.error('--> Aborted migration.');
             process.exit(1);
           }
         }
 
         await this.updateStaticFiles(oldIndexJSON, newIndexConfigJSON, destinationPath, oldIndexPath, webFolderPath);
       } else {
-        console.log(`Nothing to do.`);
+        this.logger.verbose(`Nothing to do.`);
         process.exit(0);
       }
     } else {
-      console.log(
-        `Missing index.conf.json destination_path does not exist: ${destinationPath}.`
-      );
+      this.logger.error(`Missing index.conf.json destination_path does not exist: ${destinationPath}.`);
       process.exit(1);
     }
   }
 
   async updateStaticFiles(oldIndexConfJSON, newIndexConfJSON, destinationPath, oldIndexConfPath, webFolderPath) {
-    const staticFilesMigration = new StaticFilesMigration();
+    const staticFilesMigration = new StaticFilesMigration(this.globalConfig);
 
     try {
-      console.log(`
+      this.logger.verbose(`
 --> Run static files migration ...`);
       await staticFilesMigration.up(destinationPath, webFolderPath);
-
-      // make sure the version is the same as the new one
-      oldIndexConfJSON = await readJSONFile(oldIndexConfPath);
-      oldIndexConfJSON.version = newIndexConfJSON.version;
-      await writeFile(oldIndexConfPath, JSON.stringify(oldIndexConfJSON, null, 2));
     } catch (e) {
-      console.log(`--> Error running static files migration: ${e}`);
+      this.logger.error(`--> Error running static files migration: ${e}`);
       await staticFilesMigration.down(destinationPath, webFolderPath);
-      console.log('--> Aborted migration.');
+      this.logger.error('--> Aborted migration.');
       process.exit(1);
     }
   }
 
   getMigrationsInBetween(currentVersion) {
-    const migrationOfCurrentVersionIndex = this.migrations.findIndex(
-      (a) => a.version === currentVersion
-    );
+    const migrationOfCurrentVersionIndex = this.migrations.findIndex((a) => a.version === currentVersion);
     if (migrationOfCurrentVersionIndex > -1) {
       return this.migrations.slice(migrationOfCurrentVersionIndex + 1);
     } else {

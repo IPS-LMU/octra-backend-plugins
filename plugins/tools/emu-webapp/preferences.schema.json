@@ -1,7 +1,13 @@
 {
-  "$id": "v0.0.1",
+  "$id": "v1.0.0",
   "type": "object",
-  "required": [
-    "version"
-  ]
+  "$gui_support": false,
+  "required": ["version"],
+  "properties": {
+    "version": {
+      "type": "string",
+      "title": "version"
+    }
+  },
+  "additionalProperties": true
 }

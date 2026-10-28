@@ -1,20 +1,16 @@
-import { Command } from '../lib/command.mjs';
-import { resolve, join } from 'node:path';
-import { cp, rename, rm, writeFile } from 'node:fs/promises';
-import {exists, readJSONFile } from "../lib/functions.mjs";
 import chalk from 'chalk';
+import { cp, rename, rm, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { exists, readJSONFile, Command } from '../lib/index.mjs';
 
 export class InstallCommand extends Command {
-  config;
-
-  constructor(config) {
-    super(config);
-    this.config = config;
+  constructor(globalConfig) {
+    super(globalConfig);
   }
 
   async install(args) {
     const webFolderPath = args.web_path ? resolve(process.cwd(), args.web_path) : undefined;
-    const appToken = args.app_token;
+    const appToken = process.env.OCB_APP_TOKEN;
     const apiURL = args.api_url;
 
     try {
@@ -26,19 +22,19 @@ export class InstallCommand extends Command {
         await this.installWebApplication(webFolderPath, appToken, apiURL);
         await this.installManual(webFolderPath);
 
-        console.log("-> Cleanup...");
-        await rm(join(process.cwd(), "web"), { recursive: true});
-        await rm(join(process.cwd(), "manual"), {recursive: true});
+        this.logger.verbose('-> Cleanup...');
+        await rm(join(process.cwd(), 'web'), { recursive: true });
+        await rm(join(process.cwd(), 'manual'), { recursive: true });
       }
     } catch (e) {
-      console.log(chalk.red(e.message));
+      this.logger.error(e?.message);
       process.exit(1);
     }
-    console.log(chalk.green("Successfully installed."));
+    this.logger.success('Successfully installed.');
   }
 
-  async installWebApplication(webFolderPath, appToken, apiURL){
-    if (await exists(join(webFolderPath, "apps", "octra"))) {
+  async installWebApplication(webFolderPath, appToken, apiURL) {
+    if (await exists(join(webFolderPath, 'apps', 'octra'))) {
       throw new Error(`Octra web application already exists in web folder: ${webFolderPath}. Abort.`);
     }
 
@@ -50,38 +46,39 @@ export class InstallCommand extends Command {
       throw new Error(`Octra web application needs an api_url. Abort.`);
     }
 
-    if (!(await exists("web", join(webFolderPath, "apps", "octra")))) {
+    if (!(await exists('web', join(webFolderPath, 'apps', 'octra')))) {
       throw new Error(`Can't find web folder in new tool package. Abort.`);
     }
 
-    console.log("Install web-application...");
-    console.log(`-> Copy files to web apps folder...`);
-    await cp("web", join(webFolderPath, "apps", "octra"), { recursive: true });
-    console.log(`-> Create appconfig.json...`);
-    const newAppConfigPath = join(webFolderPath, "apps", "octra", "config", "appconfig.json");
-    await rename(join(webFolderPath, "apps", "octra", "config", "appconfig_sample.json"), newAppConfigPath)
+    this.logger.verbose('Install web-application...');
+    this.logger.verbose(`-> Copy files to web apps folder...`);
+    await cp('web', join(webFolderPath, 'apps', 'octra'), { recursive: true });
+    this.logger.verbose(`-> Create appconfig.json...`);
+    const newAppConfigPath = join(webFolderPath, 'apps', 'octra', 'config', 'appconfig.json');
+    await rename(join(webFolderPath, 'apps', 'octra', 'config', 'appconfig_sample.json'), newAppConfigPath);
     const appConfig = await readJSONFile(newAppConfigPath);
     appConfig.api = {
       url: apiURL,
-      appToken
+      appToken,
     };
-    await writeFile(newAppConfigPath, JSON.stringify(appConfig, null, 2), { encoding: "utf8" });
-    console.log(`-> Change appconfig.json...`);
+    appConfig.octra.supportEmail = process.env.OCB_SUPPORT_FEEDBACK_EMAIL || process.env.OCB_SUPPORT_ADMIN_EMAIL || 'no-email-provided@example.com';
+    await writeFile(newAppConfigPath, JSON.stringify(appConfig, null, 2), { encoding: 'utf8' });
+    this.logger.verbose(`-> Change appconfig.json...`);
   }
 
-  async installManual(webFolderPath){
-    const newManualFolderPath = join(process.cwd(), "manual");
+  async installManual(webFolderPath) {
+    const newManualFolderPath = join(process.cwd(), 'manual');
 
-    console.log(`-> Copy manual folder...`);
+    this.logger.verbose(`-> Copy manual folder...`);
     if (!(await exists(newManualFolderPath))) {
       throw new Error(`Missing manual. Abort.`);
     }
 
-    if (await exists(join(webFolderPath, "manuals", "octra"))) {
-      await rm(join(webFolderPath, "manuals", "octra"), { recursive: true });
+    if (await exists(join(webFolderPath, 'manuals', 'octra'))) {
+      await rm(join(webFolderPath, 'manuals', 'octra'), { recursive: true });
     }
 
-    await cp(newManualFolderPath, join(webFolderPath, "manuals", "octra"), {recursive: true });
-    console.log(chalk.green(`-> Installed octra manual successfully.`));
+    await cp(newManualFolderPath, join(webFolderPath, 'manuals', 'octra'), { recursive: true });
+    this.logger.verbose(chalk.green(`-> Installed octra manual successfully.`));
   }
 }

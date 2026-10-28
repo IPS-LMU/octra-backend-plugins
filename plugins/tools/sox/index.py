@@ -9,6 +9,7 @@ from src.uninstall_command import UninstallCommand
 from src.run_command import RunCommand
 import os
 import pathlib
+import sys
 
 process = Process()
 # set the name
@@ -17,17 +18,23 @@ os.chdir(pathlib.Path(__file__).parent.resolve())
 
 # --------------------------------------------------------------
 # Global default configuration
-CONFIG = {}
+CONFIG = {
+  "temp_dir": ""
+}
 
 # load info from index.conf.json
 indexConfig = None
-with open('index.conf.json') as f:
+application_path = None
+# determine if application is a script file or frozen exe
+if getattr(sys, 'frozen', False):
+    application_path = os.path.dirname(sys.executable)
+elif __file__:
+    application_path = os.path.dirname(__file__)
+
+with open(os.path.join(application_path, 'index.conf.json')) as f:
   indexConfig = json.load(f)
 
-if os.path.isfile("config.yaml"):
-  CONFIG = yaml.safe_load(open("config.yaml"))
-
-parser = argparse.ArgumentParser(prog="console-application", description="Some description")
+parser = argparse.ArgumentParser(prog="ocb-sox-wrapper", description="Some description")
 parser.add_argument('--version', action='version', version=indexConfig['version'])
 subparsers = parser.add_subparsers(title="commands", description="Commands that the console application can run.")
 
@@ -38,8 +45,8 @@ parser_install.add_argument("--api_url",
                             help="URL to the API", required=False)
 parser_install.add_argument("--web_path",
                             help="Path to the folder for web apps. Only needed if serving web apps is enabled in the OCB.", required=False)
-parser_install.add_argument("--app_token",
-                            help="API token for this tool. Only available if needsAppToken in index.conf.json is set to true.", required=False)
+parser_install.add_argument("--outputFormat", help="Format of outputs to the console. Either 'shell' or 'json'", default="shell")
+parser_install.add_argument("--verbose", action="store_true", help="Show outputs for debugging")
 parser_install.set_defaults(command="install")
 
 # RUN
@@ -57,9 +64,10 @@ parser_run.add_argument(
 parser_run.add_argument(
   "--temp_dir", help="Absolute path to a temporary directory. If you need to generate files, you are allowed to save them here. The files are going to be moved later when the OCB retrieves the results.", type=str, required=True)
 parser_run.add_argument(
-  "--app_token", help="API token for this tool. Only available if needsAppToken in index.conf.json is set to true.", type=str, required=False)
-parser_run.add_argument(
   "--api_url", help="URL to the API", type=str, required=False)
+parser_run.add_argument("--verbose",
+                            action="store_true",
+                            help="Show outputs for debugging")
 parser_run.set_defaults(command="run")
 
 # UPDATE
@@ -68,37 +76,44 @@ parser_update = subparsers.add_parser("update", help="The OCB runs this command 
 parser_update.add_argument(
   "--destination_path", help="Destination of a target folder the version should be upgraded to.", type=str, required=True)
 parser_update.add_argument(
-  "--app_token", help="API token for this tool. Only available if needsAppToken in index.conf.json is set to true.", type=str, required=False)
-parser_update.add_argument(
   "--api_url", help="URL to the API", type=str, required=False)
+parser_update.add_argument("--outputFormat",
+                            help="Format of outputs to the console. Either 'shell' or 'json'", default="shell")
+parser_update.add_argument("--verbose",
+                            action="store_true",
+                            help="Show outputs for debugging")
 parser_update.set_defaults(command="update")
+parser_update.add_argument("--web_path",
+                            help="Path to the folder for web apps. Only needed if serving web apps is enabled in the OCB.", required=False)
 
 # UNINSTALL
 parser_uninstall = subparsers.add_parser("uninstall", help="The OCB runs this command on uninstall.",
                                          description="The OCB runs this command on uninstall.")
+parser_uninstall.add_argument("--outputFormat",
+                            help="Format of outputs to the console. Either 'shell' or 'json'", default="shell")
+parser_uninstall.add_argument("--verbose",
+                            action="store_true",
+                            help="Show outputs for debugging")
 parser_uninstall.set_defaults(command="uninstall")
 
 args = parser.parse_args()
 
-try:
-  if "version" in args:
-    print(indexConfig.version)
-    exit(0)
-
-  if args.command == "install":
-    InstallCommand(CONFIG).install(args)
-  elif args.command == "update":
-    UpdateCommand(CONFIG).update(args)
-  elif args.command == "run":
-    CONFIG["temp_dir"] = args.temp_dir
-    options = json.loads(args.options)
-    inputs = json.loads(args.inputs)
-    outputs = json.loads(args.outputs)
-    task = json.loads(args.task)
-    RunCommand(CONFIG, options, inputs, outputs, task).run()
-  elif args.command == "uninstall":
-    UninstallCommand(CONFIG).uninstall()
-except AttributeError:
+if not hasattr(args, 'command'):
   parser.print_help()
   parser.exit()
+
+if args.command == "install":
+  InstallCommand(CONFIG).install(args)
+elif args.command == "update":
+  UpdateCommand(CONFIG).update(args)
+elif args.command == "run":
+  CONFIG["temp_dir"] = args.temp_dir
+  options = json.loads(args.options)
+  inputs = json.loads(args.inputs)
+  outputs = json.loads(args.outputs)
+  task = json.loads(args.task)
+  verbose = args.verbose
+  RunCommand(CONFIG, options, inputs, outputs, task, verbose).run()
+elif args.command == "uninstall":
+  UninstallCommand(CONFIG).uninstall(args)
 

@@ -1,2 +1,21 @@
-# You can use this file for static options. This file should be renamed to config.yaml on the client side
-"option": "./model"´
+# the path to save model files; uses ~/.cache/whisper by default (default: None)
+"model_dir": ""
+# path to HF_HOME
+"hf_home": ""
+# path to PYANNOTE_CACHE
+"pyannote_cache": ""
+# path to TORCH_HOME
+"torch_home": ""
+# path to MPLCONFIGDIR
+"mpl_config_dir": ""
+# device to use for PyTorch inference (default: cpu)
+"device": "cpu"
+# device index to use for FasterWhisper inference (default: 0)
+"device_index": 0
+"batch_size": 16  # reduce if low on GPU mem
+# change to "int8" if low on GPU mem (may reduce accuracy)
+"compute_type": "float32"
+"threads": 0
+"verbose": False
+"hf_token": ""
+"model_cache_only": False

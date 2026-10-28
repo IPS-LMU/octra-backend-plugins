@@ -5,6 +5,7 @@ import subprocess
 import mimetypes
 from lib.functions import remove_key, output_status_event
 from lib.command import Command
+from lib.logger import Logger
 
 class RunCommand(Command):
   inputs = []
@@ -12,18 +13,20 @@ class RunCommand(Command):
   task: any
   options: any
   CONFIG: any
+  logger: Logger
 
   default_options = {
     "$schema": "./preferences.schema.json",
     "version": "1.0.0",
     "conversion": {
         "output" : {
-          "targetFormat": "wav"
+          "targetFormat": "wav",
+          "bitsPerSample": 16
         }
     }
   }
 
-  def __init__(self, config, options, inputs, outputs, task) -> None:
+  def __init__(self, config, options, inputs, outputs, task, verbose) -> None:
     super().__init__(config)
 
     self.options = remove_key(options, "$schema")
@@ -31,6 +34,11 @@ class RunCommand(Command):
     self.inputs = inputs
     self.outputs = outputs
     self.task = task
+    os.makedirs(self.CONFIG["temp_dir"], exist_ok=True)
+    self.logger = Logger({
+      "verbose": verbose,
+      "format": "json"
+    })
 
     self.inputs.sort(key=lambda input: input["chain_index"], reverse=True)
     self.outputs.sort(key=lambda input: input["chain_index"], reverse=True)
@@ -71,35 +79,39 @@ class RunCommand(Command):
       sys.exit(1)
 
   def find_audio_files(self) -> any:
-      results = []
+    results = []
 
-      for i in range(self.task["chain_index"], -1, -1):
-          print(f"check chain_index {i}")
-          inputs = [x for x in self.inputs if x["chain_index"] == i]
-          outputs = [x for x in self.outputs if x["chain_index"] == i]
-          foundOnes = False
+    for i in range(self.task["chain_index"], -1, -1):
+      self.logger.verbose(f"check chain_index {i}")
+      inputs = [x for x in self.inputs if x["chain_index"] == i]
+      outputs = [x for x in self.outputs if x["chain_index"] == i]
+      foundOnes = False
 
-          if i != self.task["chain_index"]:
-              # look for audiofile in outputs of this task
-              for j in range(0, len(outputs)):
-                  print(f"check output chain_index {j}")
-                  file = outputs[j]
-                  if "type" in file and "audio" in file["type"]:
-                      results.append(file)
-                      foundOnes = True
+      if i != self.task["chain_index"]:
+        self.logger.verbose(f"{i} != {self.task['chain_index']}")
+        # look for audiofile in outputs of this task
+        for j in range(0, len(outputs)):
+          self.logger.verbose(f"check output chain[{i}]{j}")
+          file = outputs[j]
+          if "type" in file and "audio" in file["type"]:
+            results.append(file)
+            foundOnes = True
 
-          # no valid file in outputs, look into inputs
-          for j in range(0, len(inputs)):
-                  print(f"check input chain_index {j}")
-                  file = inputs[j]
-                  if "type" in file and "audio" in file["type"]:
-                      results.append(file)
-                      foundOnes = True
+      if foundOnes == True:
+        break
 
-          if foundOnes == True:
-              break
+      # no valid file in outputs, look into inputs
+      for j in range(0, len(inputs)):
+        self.logger.verbose(f"check input chain[{i}]{j}")
+        file = inputs[j]
+        if "type" in file and "audio" in file["type"]:
+          results.append(file)
+          foundOnes = True
 
-      return results
+      if foundOnes == True:
+        break
+
+    return results
 
   def run(self):
     progress = 0
@@ -108,7 +120,6 @@ class RunCommand(Command):
 
     if len(audio_files) == 0:
         output_status_event("failed", 0, "Can't find audio files.")
-        return
 
     for i in range(0, len(audio_files)):
         file = audio_files[i]
@@ -145,6 +156,11 @@ class RunCommand(Command):
               channels = outputOptions["channels"]
               calls.append("-c")
               calls.append(str(channels))
+
+          if "bitsPerSample" in outputOptions:
+              bitsPerSample = outputOptions["bitsPerSample"]
+              calls.append("-b")
+              calls.append(str(bitsPerSample))
 
           calls.append(f"{temp_dir}/{newFullname}")
 

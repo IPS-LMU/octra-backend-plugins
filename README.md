@@ -134,7 +134,7 @@ In both cases the OCB decides which task needs to be run next. If your tool is r
 
 ### CLI needed for tools
 
-A CLI (command line interface) is mandatory for automatic and manual tools. You find templates for some coding languages in this repository in `templates/tools/<coding-language>/console-application`. Examples can be found in `plugins/tools` directory.
+A CLI (command line interface) is mandatory for automatic and manual tools. You find templates for some coding languages in this repository in `templates/tools/<coding-language>/console-application`. Examples can be found in `plugins/tools` directory. For OCB installation it's mandatory to have NodeJS and Python installed. The OCB offers to download and install NodeJS and Python as well as uv locally.
 
 ### Requirements
 
@@ -144,13 +144,54 @@ A CLI (command line interface) is mandatory for automatic and manual tools. You 
 - run: The bot calls this command with supported arguments.
 - update: The OCB calls this command on update.
 - uninstall: The OCB calls this command on uninstallation.
-- help: Outputs an overview about supported commands.
 
 2. The console application must support the following general arguments:
 
 - --version: outputs the current version to the console (semantic versioning, e.g. "1.0.0")
+- --help: Outputs an overview about supported commands.
+- --outputFormat: Outputs an overview about supported commands.
 
 The CLI for your tool may support additional commands and parameters.
+
+### outputFormat
+
+As described before console applications must provide a `--outputFormat` argument that defines which format is going to be used to output messages on the console. For now, two types must be supported:
+
+- "shell": Normal output to the console.
+- "json": Output message to stringified JSON. Important to parse messages.
+
+It's recommended to implement a Logger for your console application that defines the format globally.
+
+#### outputFormat JSON
+
+The OCB parses messages so it's important to output messages to a fixed JSON format. Here is the JSON schema:
+
+````JSON
+{
+  "type": "object",
+  "required": ["type", "timestamp"],
+  "properties": {
+    "type": {
+      "type": "string",
+      "description": "Protected types: 'info', 'warning', 'error', 'verbose', 'success'."
+    },
+    "message": {
+      "type": "message",
+      "description": "Text of the message."
+    },
+    "timestamp": {
+      "type": "number",
+      "description": "Unix timestamp in miliseconds in UTC."
+    },
+    "body": {
+      "type": "object",
+      "description": "Context of the message. E.g. for events."
+    }
+  }
+}
+````
+
+If you want to report progress of the current process while your console application ist running, see chapter `Status messages`.
 
 ### Commands
 
@@ -158,17 +199,21 @@ The CLI for your tool may support additional commands and parameters.
 
 This command is called by the OCB on installation. At the time of installation the tool folder is already placed to the tools directory. Calling this command only affects custom changes e.g. installing the web-application to the web apps directory.
 
-Parameters:
+##### Parameters
 
 - web_path (optional): Path to the web apps folder. This parameter only exists if serving web applications is enabled.
-- app_token (optional): If needsAppToken in index.conf.json is true, this parameter is set. Only relevant for tools that use the REST API.
 - api_url (optional): URL to the API. Only relevant for tools that use the REST API.
+- verbose: Output additional information if this argument is set
+
+##### Environment Variables:
+
+- OCB_APP_TOKEN (optional): If needsAppToken in index.conf.json is true, this environment variable is set. Only relevant for tools that use the REST API.
 
 #### run
 
 This command is called when a bot from the OCB runs a task using this tool.
 
-1. Make sure that the `run` command accepts the following parameters:
+##### Parameters:
 
 - task: JSON object containing the task id and the chain index:
 
@@ -185,10 +230,17 @@ This command is called when a bot from the OCB runs a task using this tool.
 - inputs: JSON array of input files for the current task. See [JSON Format](#json-format-for-inputs-and-outputs).
 - outputs: JSON array of output files for the current task (optional). Outputs are only available if it's a re-rerun or files where associated as outputs to the task manually. See [JSON Format](#json-format-for-inputs-and-outputs).
 - temp_dir: absolute path to a temporary directory. If you need to generate files, you are allowed to save them here. The files are going to be moved later when the OCB retrieves the results.
-- app_token (optional): If needsAppToken in index.conf.json is true, this parameter is set. Only relevant for tools that use the REST API.
 - api_url (optional): If needsAppToken in index.conf.json is true, this parameter is set. URL to the API. Only relevant for tools that use the REST API.
+- verbose: Output additional information if this argument is set
 
-2. Make sure your tool outputs status messages:
+##### Environment Variables:
+
+- OCB_APP_TOKEN (optional): If needsAppToken in index.conf.json is true, this environment variable is set. Only relevant for tools that use the REST API.
+
+
+##### Guidelines
+
+1. Make sure your tool outputs status messages:
 
 - Output status messages as JSON string without newlines. See [status messages](#status-messages).
 
@@ -203,13 +255,17 @@ This command is called when a bot from the OCB runs a task using this tool.
 
 On update the OCB runs the console application of the new tool package for your tool and applies the changes on the old tool package. There are no update packages, only installation packages containing all files needed for a clean installation. On update the script should apply the changes in migrations and overwrite all old files with the new ones.
 
-Parameters:
+##### Parameters:
 
 - destination_path: Path to the old tool folder.
 - web_path (optional): Path to the web apps folder. This parameter only exists if serving web applications is enabled. A web tool can use this to update its web application.
-- app_token (optional): If needsAppToken in index.conf.json is true, this parameter is set. Only relevant for tools that use the REST API.
 - api_url (optional): URL to the API. Only relevant for tools that use the REST API.
-- 
+- verbose: Output additional information if this argument is set
+
+##### Environment Variables:
+
+- OCB_APP_TOKEN (optional): If needsAppToken in index.conf.json is true, this environment variable is set. Only relevant for tools that use the REST API.
+  
 Example:
 
 ```

@@ -1,7 +1,9 @@
 export class Command {
-  config;
+  globalConfig;
+  logger;
 
-  constructor(config) {
-    this.config = config;
+  constructor(globalConfig) {
+    this.globalConfig = globalConfig;
+    this.logger = globalConfig.logger;
   }
 }

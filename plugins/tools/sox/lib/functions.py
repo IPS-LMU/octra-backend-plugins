@@ -4,6 +4,7 @@ import os
 import shutil
 import re
 from functools import cmp_to_key
+import time
 
 def remove_key(d, key):
   r = dict(d)
@@ -15,7 +16,8 @@ def output_event(event_name, body, message=None):
   print(json.dumps({
     "type": event_name,
     "message": message,
-    "body": body
+    "body": body,
+    "timestamp": time.time() * 1000
   }, ensure_ascii=False))
   sys.stdout.flush()
 

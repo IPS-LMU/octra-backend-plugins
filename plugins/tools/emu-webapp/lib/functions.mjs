@@ -1,6 +1,77 @@
-import { access, readFile } from 'node:fs/promises';
-import { AnnotJSONConverter, PraatTableConverter, PraatTextgridConverter, SRTConverter, TextConverter,
-  WebVTTConverter, WhisperJSONConverter } from '@octra/annotation';
+import { exec } from 'node:child_process';
+import { access, readFile, writeFile } from 'node:fs/promises';
+import process from 'node:process';
+import { Logger } from './logger.mjs';
+
+export async function run(scriptPath, options = undefined, logger = new Logger(), processCreatedCallback = () => {}) {
+  return new Promise((resolve, reject) => {
+    let output = '';
+    let error = '';
+
+    const childProcess = exec(scriptPath, {
+      env: { ...process.env, ...(options?.env ?? []) },
+    });
+
+    let pipeLine;
+    if (childProcess) {
+      processCreatedCallback(childProcess);
+      // redirect inputs from parent to child
+      if (options?.redirectStdin) {
+        process.stdin.pipe(childProcess.stdin).on('error', (err) => {
+          logger.verbose(err);
+        });
+      }
+      childProcess.stdin.on('data', (data) => {}); // hack to allow inputs to child
+
+      childProcess.stdout.on('data', (data) => {
+        output += data;
+
+        if (options?.showOutput) {
+          options.catchOutput(data);
+        }
+      });
+      childProcess.stdout.on('error', (data) => {
+        error += data;
+
+        if (options?.showOutput) {
+          options.catchError(data.message);
+        }
+      });
+
+      childProcess.stderr.on('data', (data) => {
+        error += data;
+
+        if (options?.showOutput) {
+          options.catchError(data);
+        }
+      });
+
+      // what to do when the command is done
+      childProcess.on('close', (code) => {
+        if (pipeLine) {
+          pipeLine.destroy();
+        }
+        if (code !== null && code !== 0 && error !== '') {
+          reject(error);
+        } else {
+          resolve(output);
+        }
+      });
+      // redirect inputs from parent to child
+      if (options?.redirectStdin) {
+        process.stdin.pipe(childProcess.stdin).on('error', (err) => {
+          process.stdout.write(err?.message);
+        });
+      }
+      childProcess.stdin.on('data', (data) => {}); // hack to allow inputs to child
+    } else {
+      if (pipeLine) {
+        pipeLine.destroy();
+      }
+      reject("Can't run script.");
+    }
+  });
+}
 
 export function parseJSONArgument(argument, name) {
   try {
@@ -50,7 +121,7 @@ export function findAudioFileInput(inputs, outputs, currentTaskChainIndex) {
   });
 }
 
-export function outputStatusEvent(status, progress, message, results) {
+export function outputStatusEvent(status, progress, message, results, logger = new Logger()) {
   const result = {
     type: 'status',
     message,
@@ -65,7 +136,7 @@ export function outputStatusEvent(status, progress, message, results) {
   console.log(JSON.stringify(result));
 }
 
-export async function exists(path){
+export async function exists(path) {
   try {
     await access(path);
     return true;
@@ -110,4 +181,8 @@ export function stringToBase64(text) {
 
 export function base64ToString(text) {
   return new Buffer.from(text, 'base64').toString('utf-8');
+}
+
+export async function writeJSONFile(path, content) {
+  await writeFile(path, JSON.stringify(content, null, 2), { encoding: 'utf8' });
 }

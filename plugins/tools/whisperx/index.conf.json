@@ -2,10 +2,8 @@
   "$schema": "index.conf.schema.json",
   "name": "WhisperX",
   "version": "1.0.0",
-  "authors": [
-    "Max Bain (whisperx)",
-    "Julian Pömp (wrapper)"
-  ],
+  "supportedServerVersion": "0.9.6",
+  "authors": ["Max Bain (whisperx)", "Julian Pömp (wrapper)"],
   "style": {
     "background": "none",
     "color": "black"
@@ -27,19 +25,10 @@
     }
   ],
   "sourceFiles": {
-    "includes": [
-      "src/**/*",
-      "lib/**/*",
-      "index.py",
-      "requirements.txt",
-      "config.yaml"
-    ],
-    "excludes": [
-      "__pycache__/**/*",
-      "**/__pycache__/**/*"
-    ]
+    "includes": ["src/**/*", "lib/**/*", "index.py", "requirements.txt", "pyproject.toml", "config.yaml"],
+    "excludes": ["__pycache__/**/*", "**/__pycache__/**/*", ".env", ".venv/**/*"]
   },
-  "beforeInstallation": "pip install",
+  "beforeInstallation": "uv sync",
   "cli": "python index.py",
   "pid": ""
 }

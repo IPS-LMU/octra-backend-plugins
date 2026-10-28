@@ -16,4 +16,4 @@ Running this adapts the old config files if necessary and overwrites old source 
 
 ## Uninstall
 
-In Octra-Web Backend go to tools section and click on remove. This will call the `uninstall` command for the tool, removes the tool from DB and file system.
+In Emu-webApp-Web Backend go to tools section and click on remove. This will call the `uninstall` command for the tool, removes the tool from DB and file system.

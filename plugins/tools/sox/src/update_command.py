@@ -1,9 +1,8 @@
-import json
-import os.path
-
 from lib.command import Command
 from pathlib import Path
+import os
 from os import path
+import json
 
 from lib.functions import read_json_file, find_index
 from src.migrations.static_files_migration import StaticFilesMigration

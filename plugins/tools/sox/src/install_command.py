@@ -10,7 +10,7 @@ class InstallCommand(Command):
     # do tasks on installation. The tools folder with its content was already placed in plugins/tools.
 
     if which("sox") is None:
-      print("Missing sox. Please install sox and re-run tool installation.")
+      self.logger.error("Missing sox. Please install sox and re-run tool installation.")
       exit(1)
 
     return

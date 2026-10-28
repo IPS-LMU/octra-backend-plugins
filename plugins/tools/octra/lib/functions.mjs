@@ -1,12 +1,9 @@
 import { exec } from 'node:child_process';
+import { access, readFile, writeFile } from 'node:fs/promises';
 import process from 'node:process';
-import { access, readFile } from 'node:fs/promises';
+import { Logger } from './logger.mjs';
 
-export async function run(
-  scriptPath,
-  options = undefined,
-  processCreatedCallback = () => {}
-) {
+export async function run(scriptPath, options = undefined, logger = new Logger(), processCreatedCallback = () => {}) {
   return new Promise((resolve, reject) => {
     let output = '';
     let error = '';
@@ -21,7 +18,7 @@ export async function run(
       // redirect inputs from parent to child
       if (options?.redirectStdin) {
         process.stdin.pipe(childProcess.stdin).on('error', (err) => {
-          console.log(err);
+          logger.verbose(err);
         });
       }
       childProcess.stdin.on('data', (data) => {}); // hack to allow inputs to child
@@ -124,7 +121,7 @@ export function findAudioFileInput(inputs, outputs, currentTaskChainIndex) {
   });
 }
 
-export function outputStatusEvent(status, progress, message, results) {
+export function outputStatusEvent(status, progress, message, results, logger = new Logger()) {
   const result = {
     type: 'status',
     message,
@@ -139,7 +136,7 @@ export function outputStatusEvent(status, progress, message, results) {
   console.log(JSON.stringify(result));
 }
 
-export async function exists(path){
+export async function exists(path) {
   try {
     await access(path);
     return true;
@@ -156,4 +153,8 @@ export async function readJSONFile(path) {
   } catch (e) {
     return undefined;
   }
+}
+
+export async function writeJSONFile(path, content) {
+  await writeFile(path, JSON.stringify(content, null, 2), { encoding: 'utf8' });
 }

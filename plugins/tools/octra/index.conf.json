@@ -1,11 +1,9 @@
 {
   "$schema": "index.conf.schema.json",
-  "name": "octra",
-  "version": "1.9.9",
-  "authors": [
-    "Julian Pömp",
-    "Christoph Draxler"
-  ],
+  "name": "OCTRA",
+  "version": "2.1.0",
+  "supportedServerVersion": "0.9.6",
+  "authors": ["Julian Pömp", "Christoph Draxler"],
   "homepage": "/features",
   "manual_url": "/web/manuals/octra",
   "style": {
@@ -35,15 +33,11 @@
               "select": ">= 1",
               "with": [
                 {
-                  "extension": [
-                    ".json"
-                  ],
+                  "extension": [".json"],
                   "defaultName": "guidelines_en",
                   "defaultFile": "assets/task_types/guidelines.json",
                   "schemaFile": "assets/task_types/guidelines.schema.json",
-                  "mimeType": [
-                    "application/json"
-                  ]
+                  "mimeType": ["application/json"]
                 }
               ]
             },
@@ -52,14 +46,10 @@
               "select": "1",
               "with": [
                 {
-                  "extension": [
-                    ".js"
-                  ],
+                  "extension": [".js"],
                   "defaultName": "functions",
                   "defaultFile": "assets/task_types/functions.js",
-                  "mimeType": [
-                    "application/javascript"
-                  ]
+                  "mimeType": ["application/javascript"]
                 }
               ]
             }
@@ -69,15 +59,11 @@
     }
   ],
   "sourceFiles": {
-    "includes": [
-      "src/**/*",
-      "index.mjs",
-      "assets/**/*"
-    ]
+    "includes": ["src/**/*", "index.mjs", "assets/**/*"]
   },
   "cli": "node index.mjs",
   "beforeInstallation": "npm install",
   "needsAppToken": true,
-  "url": "http://localhost:5321",
+  "url": "http://127.0.0.1:5321/",
   "pid": ""
 }

@@ -1,5 +1,4 @@
 jsonmerge
-pyyaml
-torchvision==0.15.0
-torchaudio==2.0.0
-torchaudio==2.0.0
+PyYAML
+argparse
+whisperx==3.8.6

@@ -1,4 +1,4 @@
-import { cp, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import * as os from 'node:os';
 import { join } from 'node:path';
 import { exists, readJSONFile } from './functions.mjs';
@@ -12,6 +12,13 @@ import { exists, readJSONFile } from './functions.mjs';
 export class Migration {
   version;
   tempPath;
+  globalConfig;
+  logger;
+
+  constructor(globalConfig) {
+    this.globalConfig = globalConfig;
+    this.logger = globalConfig.logger;
+  }
 
   async up(destinationFolder, webFolder) {
     throw new Error('Not implemented');
@@ -28,7 +35,7 @@ export class Migration {
     const tempFolder = await mkdtemp(`ocb-tool-${prefix}`, {});
     await process.chdir(cwd);
     this.tempPath = join(os.tmpdir(), tempFolder);
-    console.log(`---> Created temp path in ${this.tempPath}...`);
+    this.globalConfig.logger.verbose(`---> Created temp path in ${this.tempPath}...`);
   }
 
   async removeTempDirectory(path) {
@@ -36,14 +43,10 @@ export class Migration {
   }
 
   async cleanUp() {
-    if (
-      this.tempPath &&
-      this.tempPath !== '' &&
-      (await exists(this.tempPath))
-    ) {
-      console.log(`---> Remove temp folder ${this.tempPath} ...`);
+    if (this.tempPath && this.tempPath !== '' && (await exists(this.tempPath))) {
+      this.globalConfig.logger.verbose(`---> Remove temp folder ${this.tempPath} ...`);
       await this.removeTempDirectory(this.tempPath);
-      console.log(`---> Temp folder successfully removed.`);
+      this.globalConfig.logger.verbose(`---> Temp folder successfully removed.`);
     }
   }
 
@@ -56,9 +59,6 @@ export class Migration {
     }
 
     indexConfigJSON.version = this.version;
-    await writeFile(
-      previousIndexConfigPath,
-      JSON.stringify(indexConfigJSON, null, 2)
-    );
+    await writeFile(previousIndexConfigPath, JSON.stringify(indexConfigJSON, null, 2));
   }
 }

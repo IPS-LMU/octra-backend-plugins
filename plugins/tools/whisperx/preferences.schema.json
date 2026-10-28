@@ -171,6 +171,7 @@
           "title": "Interpolate method",
           "type": "string",
           "default": "nearest",
+          "dependsOn": ["alignment.enabled"],
           "enum": [
             "nearest",
             "linear",
@@ -182,6 +183,7 @@
           "title": "Return char alignments",
           "type": "boolean",
           "default": false,
+          "dependsOn": ["alignment.enabled"],
           "description": "Return character-level alignments in the output json file"
         }
       }
@@ -218,16 +220,19 @@
         "min_speakers": {
           "title": "Min. speakers",
           "type": "integer",
+          "dependsOn": ["diarization.enabled"],
           "description": "Minimum number of speakers to in audio file"
         },
         "max_speakers": {
           "title": "Max. speakers",
           "type": "integer",
+          "dependsOn": ["diarization.enabled"],
           "description": "Maximum number of speakers to in audio file"
         },
         "num_speakers": {
           "title": "Number of speakers",
           "type": "integer",
+          "dependsOn": ["diarization.enabled"],
           "description": "Number of speakers to in audio file"
         }
       }

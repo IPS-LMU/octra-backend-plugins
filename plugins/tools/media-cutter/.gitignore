@@ -30,3 +30,7 @@ testem.log
 # System Files
 .DS_Store
 Thumbs.db
+config.yaml
+.venv
+.env
+nltk_data
