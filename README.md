@@ -1,7 +1,5 @@
 ![OCB_Github_Logo.png](img/OCB_Github_Logo.png)
 
-# ~ WIP ~
-
 # Octra-Backend Plugins
 
 This repository offers starter packages for developing plugins for the octra-backend.

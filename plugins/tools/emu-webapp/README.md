@@ -3,7 +3,7 @@
 ## Installation
 
 1. Make sure NodeJS is installed.
-2. In terminal go to the tool directory and call `npm install`
+2. Copy the tool to the `plugins/tools` folder.
 3. In OCTRA web-backend go to tools section and install the tool.
 
 ## Update
