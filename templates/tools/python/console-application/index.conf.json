@@ -2,6 +2,7 @@
   "$schema": "index.conf.schema.json",
   "name": "<plugin_name>",
   "version": "1.0.0",
+  "supportedServerVersion": ">=0.0.0",
   "authors": ["John Doe"],
   "style": {
     "background": "none",
@@ -26,6 +27,7 @@
   "sourceFiles": {
     "includes": ["src/**/*", "index.py"]
   },
-  "path": "python index.py",
+  "beforeInstallation": "uv sync",
+  "cli": "python index.py",
   "pid": ""
 }

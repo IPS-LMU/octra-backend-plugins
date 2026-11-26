@@ -1,16 +1,7 @@
 {
   "$id": "v.0.1",
   "type": "object",
-  "required": [
-    "name",
-    "version",
-    "authors",
-    "style",
-    "description",
-    "type",
-    "processingType",
-    "supportedTaskTypes"
-  ],
+  "required": ["name", "version", "supportedServerVersion", "authors", "style", "description", "type", "processingType", "supportedTaskTypes"],
   "properties": {
     "name": {
       "type": "string",
@@ -19,6 +10,10 @@
     "version": {
       "type": "string",
       "description": "Version of the tool."
+    },
+    "supportedServerVersion": {
+      "type": "string",
+      "description": "Semver Version for the OCB server version this tool is supported with."
     },
     "authors": {
       "type": "array",
@@ -72,12 +67,7 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": [
-          "name",
-          "preferencesSchemaPath",
-          "defaultPreferencesPath",
-          "style"
-        ],
+        "required": ["name", "preferencesSchemaPath", "defaultPreferencesPath", "style"],
         "properties": {
           "name": {
             "type": "string",
@@ -120,9 +110,17 @@
       "default": false,
       "description": "Defines if the tool uses the REST API and if it needs an App token to access the API."
     },
-    "path": {
+    "beforeInstallation": {
       "type": "string",
-      "description": "Path or URL to the tool. For manual, server side tasks you can define here a relative path to the executable including the command, e.g. \"python ./index.py\"."
+      "description": "Command to run before installation to install dependencies etc. e.g. \"npm install\"."
+    },
+    "cli": {
+      "type": "string",
+      "description": "Command to run the CLI for this tool e.g. \"python ./index.py\"."
+    },
+    "url": {
+      "type": "string",
+      "description": "URL to the application. Only needed if this tool is a web application."
     },
     "pid": {
       "type": "string",

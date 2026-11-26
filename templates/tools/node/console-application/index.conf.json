@@ -2,9 +2,8 @@
   "name": "ToolExample",
   "$schema": "index.conf.schema.json",
   "version": "1.0.1",
-  "authors": [
-    "John Doe"
-  ],
+  "supportedServerVersion": ">=0.0.0",
+  "authors": ["John Doe"],
   "style": {
     "background": "none",
     "color": "black"
@@ -26,10 +25,7 @@
     }
   ],
   "sourceFiles": {
-    "includes": [
-      "src/**/*",
-      "index.mjs"
-    ]
+    "includes": ["src/**/*", "index.mjs"]
   },
   "cli": "node index.mjs",
   "beforeInstallation": "npm install",
