@@ -34,3 +34,4 @@ config.yaml
 .venv
 .env
 nltk_data
+__pycache__
