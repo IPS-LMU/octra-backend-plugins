@@ -1,15 +1,15 @@
 {
   "$schema": "index.conf.schema.json",
-  "name": "Sox",
-  "version": "1.1.0",
-  "supportedServerVersion": "0.9.6",
-  "authors": ["Chris Bagwell a.o. (sox)", "Julian Pömp (wrapper)"],
+  "name": "MediaConverter",
+  "version": "1.0.0",
+  "supportedServerVersion": "^0.9.6",
+  "authors": ["FFmpeg developers", "Julian Pömp (wrapper)"],
   "style": {
     "background": "none",
     "color": "black"
   },
-  "homepage": "https://github.com/m-bain/whisperX",
-  "description": "Sound eXchange (SoX) is a cross-platform audio editing software. It has a command-line interface, and is written in standard C. It is free software, licensed under GPL-2.0-or-later, with libsox licensed under LGPL-2.1-or-later, and distributed by Chris Bagwell through SourceForge.",
+  "homepage": "https://ffmpeg.org/",
+  "description": "Cross-platform audio conversion plugin powered by FFmpeg. Supports converting between common audio formats including WAV, MP3, FLAC, Ogg Vorbis, Ogg Opus, M4A/AAC, and more.",
   "type": "console-application",
   "processingType": "automatic",
   "supportedTaskTypes": [

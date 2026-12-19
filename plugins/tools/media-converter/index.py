@@ -13,7 +13,7 @@ import sys
 
 process = Process()
 # set the name
-process.name = 'ocb_sox'
+process.name = 'ocb_media_converter'
 os.chdir(pathlib.Path(__file__).parent.resolve())
 
 # --------------------------------------------------------------
@@ -34,7 +34,7 @@ elif __file__:
 with open(os.path.join(application_path, 'index.conf.json')) as f:
   indexConfig = json.load(f)
 
-parser = argparse.ArgumentParser(prog="ocb-sox-wrapper", description="Some description")
+parser = argparse.ArgumentParser(prog="ocb-media-converter", description="Cross-platform audio conversion plugin powered by FFmpeg. Supports converting between common audio formats including WAV, MP3, FLAC, Ogg Vorbis, Ogg Opus, M4A/AAC, and more.")
 parser.add_argument('--version', action='version', version=indexConfig['version'])
 subparsers = parser.add_subparsers(title="commands", description="Commands that the console application can run.")
 
@@ -103,17 +103,11 @@ if not hasattr(args, 'command'):
   parser.exit()
 
 if args.command == "install":
-  InstallCommand(CONFIG).install(args)
+  InstallCommand(CONFIG, args).install(args)
 elif args.command == "update":
-  UpdateCommand(CONFIG).update(args)
+  UpdateCommand(CONFIG, args).update(args)
 elif args.command == "run":
-  CONFIG["temp_dir"] = args.temp_dir
-  options = json.loads(args.options)
-  inputs = json.loads(args.inputs)
-  outputs = json.loads(args.outputs)
-  task = json.loads(args.task)
-  verbose = args.verbose
-  RunCommand(CONFIG, options, inputs, outputs, task, verbose).run()
+  RunCommand(CONFIG, args).run()
 elif args.command == "uninstall":
-  UninstallCommand(CONFIG).uninstall(args)
+  UninstallCommand(CONFIG, args).uninstall(args)
 

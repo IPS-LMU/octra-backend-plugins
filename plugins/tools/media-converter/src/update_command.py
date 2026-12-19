@@ -12,9 +12,8 @@ class UpdateCommand(Command):
   CONFIG:any
   migrations = []
 
-  def __init__(self, config) -> None:
-    super().__init__(config)
-    self.CONFIG = config
+  def __init__(self, config, args) -> None:
+    super().__init__(config, args)
 
   def update(self, args):
     destination_path = Path(args.destination_path).resolve()

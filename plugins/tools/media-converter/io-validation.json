@@ -1,0 +1,123 @@
+{
+  "inputs": {
+    "name": "at least one audio file",
+    "description": "Needs at least one audio file supported by FFmpeg (e.g. .wav, .mp3, .ogg, .oga, .opus, .flac, .m4a, .aac, .webm, .wma, .aiff, .au, .caf, .amr, .mp4, .mkv, .mov).",
+    "combine": {
+      "type": "and",
+      "expressions": [
+        {
+          "select": ">= 1",
+          "name": "audiofile",
+          "description": "A supported audio file",
+          "with": [
+            {
+              "extension": [
+                ".3g2",
+                ".3gp",
+                ".aac",
+                ".ac3",
+                ".aif",
+                ".aifc",
+                ".aiff",
+                ".aiffc",
+                ".al",
+                ".amr",
+                ".amr-nb",
+                ".amr-wb",
+                ".au",
+                ".avi",
+                ".awb",
+                ".caf",
+                ".f32",
+                ".f64",
+                ".flac",
+                ".gsm",
+                ".m2ts",
+                ".m4a",
+                ".m4b",
+                ".mka",
+                ".mkv",
+                ".mov",
+                ".mp2",
+                ".mp3",
+                ".mp4",
+                ".nist",
+                ".oga",
+                ".ogg",
+                ".ogv",
+                ".opus",
+                ".pcm",
+                ".raw",
+                ".s16",
+                ".s24",
+                ".s32",
+                ".s8",
+                ".snd",
+                ".sph",
+                ".spx",
+                ".ts",
+                ".u16",
+                ".u24",
+                ".u32",
+                ".u8",
+                ".ul",
+                ".voc",
+                ".vorbis",
+                ".w64",
+                ".wav",
+                ".wavpcm",
+                ".webm",
+                ".wma",
+                ".wv"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "outputs": {
+    "name": "at least one audio file",
+    "combine": {
+      "type": "and",
+      "expressions": [
+        {
+          "select": ">= 1",
+          "name": "audio file",
+          "description": "",
+          "with": {
+            "extension": [
+              ".aac",
+              ".ac3",
+              ".aif",
+              ".aifc",
+              ".aiff",
+              ".al",
+              ".amr",
+              ".au",
+              ".awb",
+              ".caf",
+              ".flac",
+              ".gsm",
+              ".m4a",
+              ".mp2",
+              ".mp3",
+              ".oga",
+              ".ogg",
+              ".opus",
+              ".raw",
+              ".spx",
+              ".ul",
+              ".voc",
+              ".w64",
+              ".wav",
+              ".webm",
+              ".wma",
+              ".wv"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

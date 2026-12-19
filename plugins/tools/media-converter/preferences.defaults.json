@@ -1,0 +1,10 @@
+{
+  "$schema": "preferences.schema.json",
+  "version": "1.2.0",
+  "conversion": {
+    "output": {
+      "targetFormat": "wav",
+      "bitsPerSample": 16
+    }
+  }
+}
