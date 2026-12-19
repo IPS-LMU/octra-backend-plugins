@@ -7,10 +7,6 @@ requires-python = "~=3.11.0"
 dependencies = [
     "jsonmerge>=1.9.2",
     "PyYAML>=6.0.3",
+    "torchcodec>=0.6.0,<0.8.0",
     "whisperx==3.8.6",
-]
-
-[tool.uv]
-override-dependencies = [
-  "torchcodec ; python_version < '0'"
 ]

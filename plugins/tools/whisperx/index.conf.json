@@ -2,7 +2,7 @@
   "$schema": "index.conf.schema.json",
   "name": "WhisperX",
   "version": "1.0.0",
-  "supportedServerVersion": "0.9.6",
+  "supportedServerVersion": "^0.9.6",
   "authors": ["Max Bain (whisperx)", "Julian Pömp (wrapper)"],
   "style": {
     "background": "none",

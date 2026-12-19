@@ -67,6 +67,69 @@ os.environ["TORCH_HOME"] = CONFIG["torch_home"]
 os.environ["PYANNOTE_CACHE"] = CONFIG["pyannote_cache"]
 os.environ["MPLCONFIGDIR"] = CONFIG["mpl_config_dir"]
 
+# Keep DLL directory handles alive for the lifetime of the process on Windows.
+_WINDOWS_DLL_DIRECTORY_HANDLES = []
+# torchcodec 0.7.x supports FFmpeg 4–7 shared libraries; prefer FFmpeg 7 (avcodec-61.dll)
+# so a newer FFmpeg installation (e.g. FFmpeg 8/9) earlier in PATH does not take precedence.
+_TORCHCODEC_COMPATIBLE_AVCODEC_DLLS = (
+    "avcodec-61.dll",  # FFmpeg 7.x
+    "avcodec-60.dll",  # FFmpeg 6.x
+    "avcodec-59.dll",  # FFmpeg 5.x
+    "avcodec-58.dll",  # FFmpeg 4.x
+)
+
+
+def register_windows_ffmpeg_dll_directory():
+    if sys.platform != "win32" or not hasattr(os, "add_dll_directory"):
+        return None
+
+    candidates = []
+    seen = set()
+
+    def add_candidate(directory):
+        if not directory:
+            return
+        cleaned = directory.strip().strip('"')
+        if not cleaned:
+            return
+        normalized = os.path.normcase(os.path.normpath(cleaned))
+        if normalized in seen or not os.path.isdir(cleaned):
+            return
+        seen.add(normalized)
+        candidates.append(cleaned)
+
+    add_candidate(CONFIG.get("ffmpeg_bin_dir"))
+    add_candidate(os.environ.get("FFMPEG_BIN"))
+
+    for entry in os.environ.get("PATH", "").split(os.pathsep):
+        cleaned = entry.strip().strip('"')
+        if not cleaned or not os.path.isdir(cleaned):
+            continue
+        add_candidate(cleaned)
+        # Also resolve symlinked ffmpeg.exe (e.g. WinGet\Links -> package bin directory)
+        ffmpeg_exe = os.path.join(cleaned, "ffmpeg.exe")
+        if os.path.isfile(ffmpeg_exe):
+            try:
+                add_candidate(os.path.dirname(os.path.realpath(ffmpeg_exe)))
+            except OSError:
+                pass
+
+    for dll_name in _TORCHCODEC_COMPATIBLE_AVCODEC_DLLS:
+        for directory in candidates:
+            if os.path.isfile(os.path.join(directory, dll_name)):
+                try:
+                    handle = os.add_dll_directory(directory)
+                    _WINDOWS_DLL_DIRECTORY_HANDLES.append(handle)
+                    return directory
+                except OSError:
+                    continue
+
+    return None
+
+
+# Must run before importing whisperx / pyannote / torchcodec on Windows (Python 3.8+ ignores PATH for DLLs).
+register_windows_ffmpeg_dll_directory()
+
 # TODO move this to installation later
 if not os.path.exists(CONFIG["nltk_data"]):
     os.makedirs(CONFIG["nltk_data"])
